@@ -97,13 +97,24 @@ function agentLine(h) {
 }
 
 /* ---------- loading ---------- */
-async function loadPlayers() {
-  if (S.P.size) return;
+const PKEY = 'dcl-players-v1';
+async function fetchPlayers() {
   const [ps, as] = await Promise.all([
     get('players?select=id,name,pos,nfl_team,age,jersey,status,ppg,games,ppg_prev,games_prev&limit=2000'),
     get('player_asks?select=player_id,b1,b2,b3,b4,b5&limit=2000')
   ]);
-  ps.forEach(p => S.P.set(p.id, p)); as.forEach(a => S.A.set(a.player_id, a));
+  S.P = new Map(ps.map(p => [p.id, p])); S.A = new Map(as.map(a => [a.player_id, a]));
+  try { localStorage.setItem(PKEY, JSON.stringify({ at: Date.now(), ps, as })); } catch (e) {}
+}
+async function loadPlayers() {
+  if (S.P.size) return;
+  let c = null; try { c = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) {}
+  if (c && c.ps && c.ps.length) {
+    S.P = new Map(c.ps.map(p => [p.id, p])); S.A = new Map(c.as.map(a => [a.player_id, a]));
+    if (Date.now() - c.at > 6 * 3600e3) fetchPlayers().then(render).catch(() => {});
+    return;
+  }
+  await fetchPlayers();
 }
 async function loadLeagues() {
   const rows = await get('league_members?select=team_name,leagues(id,name,season,phase,join_code,team_count,champion)&user_id=eq.' + me());
@@ -413,8 +424,8 @@ function dealPanel(p) {
     <div><span class="up mute">Contract length · his ask</span><div class="lens" style="margin-top:6px">${[1,2,3,4,5].map(y => `<button data-yrs="${y}" class="${y === yrs ? 'on' : ''}"><span>${y} yr</span><b>${fm(askOf(p.id, y, mark))}</b></button>`).join('')}</div></div>
     <div class="grid g2" style="gap:10px;align-items:end"><label class="f"><span>Your offer per year</span><input type="range" id="rng" min="${l.min_salary}" max="${hi}" value="${Math.min(amt, hi)}"></label>
       <label class="f"><span>Salary</span><div class="money"><input id="amt" type="number" inputmode="numeric" min="${l.min_salary}" max="${l.max_salary}" value="${amt}"></div></label></div>
-    <div class="row" style="gap:22px"><div class="stat"><b>${fm(amt * yrs)}</b><span>Guaranteed</span></div><div class="stat"><b style="color:${space - amt < 0 ? 'var(--red)' : 'inherit'}">${fm(space - amt)}</b><span>Space after</span></div><div class="stat"><b>${amt >= A ? '+' : '−'}${fm(Math.abs(A - amt))}</b><span>Vs. his ask</span></div></div>
-    <div class="row"><button class="btn go" data-act="offer" ${can ? '' : 'disabled'}>Make offer (${left} left)</button>
+    <div class="row" style="gap:22px" id="offerSum" data-a="${A}" data-space="${space}" data-yrs="${yrs}" data-lim="${left}" data-block="${t.walked || left < 1 || full ? 1 : 0}"><div class="stat"><b id="vG">${fm(amt * yrs)}</b><span>Guaranteed</span></div><div class="stat"><b id="vS" style="color:${space - amt < 0 ? 'var(--red)' : 'inherit'}">${fm(space - amt)}</b><span>Space after</span></div><div class="stat"><b id="vA">${amt >= A ? '+' : '−'}${fm(Math.abs(A - amt))}</b><span>Vs. his ask</span></div></div>
+    <div class="row"><button class="btn go" id="offerBtn" data-act="offer" ${can ? '' : 'disabled'}>Make offer (${left} left)</button>
       ${counter && !t.walked ? `<button class="btn cy" data-act="counter" ${counter <= space && !S.busy && !full ? '' : 'disabled'}>Take his counter: ${fm(counter)}</button>` : ''}</div>
     ${why ? `<p class="small" style="color:var(--gold)">${why}</p>` : ''}
     <div class="talk" id="talk">${msgs || '<div class="msg sys">No offers yet. Meet his ask on your first offer and he signs on the spot. Lowball him and his price goes up; do it twice and he walks.</div>'}</div>
@@ -441,7 +452,7 @@ function draftTab() {
         <div class="lens">${[1,2,3,4,5].map(y => `<button data-yrs="${y}" class="${y === S.yrs ? 'on' : ''}"><span>${y} yr</span><b>${fm(askOf(p.id, y))}</b></button>`).join('')}</div>
         <label class="f"><span>Salary (at least his ask)</span><div class="money"><input id="amt" type="number" inputmode="numeric" min="${A}" max="${l.max_salary}" value="${S.amt}"></div></label>
         <p class="small ${A > maxSpend ? '' : 'mute'}" style="${A > maxSpend ? 'color:var(--red)' : ''}">You can spend up to ${fm(maxSpend)} on this pick and still fill your roster at $${l.min_salary} a spot.</p>
-        <button class="btn go" data-act="draft" ${S.busy || A > maxSpend ? 'disabled' : ''}>Draft and sign: ${fm(S.amt)} × ${S.yrs}</button></section>`;
+        <button class="btn go" id="draftBtn" data-act="draft" data-min="${A}" data-max="${maxSpend}" ${S.busy || A > maxSpend || S.amt > maxSpend ? 'disabled' : ''}>Draft and sign: ${fm(S.amt)} × ${S.yrs}</button></section>`;
     } else form = `<section class="card hl"><p><b>You're on the clock.</b> Pick a player from the list.</p></section>`;
   }
   return `<div class="stack">
@@ -578,7 +589,7 @@ document.addEventListener('click', async e => {
   if ((el = d('[data-sel]'))) { S.sel = el.dataset.sel; S.amt = null; S.yrs = 3; render(); if (innerWidth < 900) { const panel = document.querySelector('.gside > .stack'); if (panel) panel.scrollIntoView({ behavior: 'smooth' }); } return; }
   if ((el = d('[data-yrs]'))) { const old = S.yrs; S.yrs = Number(el.dataset.yrs); if (S.amt != null && S.sel) { const m = (S.talks.get(S.sel) || {}).mark || 1; S.amt = Math.round(S.amt * askOf(S.sel, S.yrs, m) / askOf(S.sel, old, m)); } render(); return; }
   if ((el = d('[data-who]'))) { S.who = el.dataset.who; render(); return; }
-  if ((el = d('[data-slot]'))) { if (el.dataset.locked) { toast('His game has started. He is locked in.', true); return; } S.pickSlot = S.pickSlot === el.dataset.slot ? null : el.dataset.slot; render(); return; }
+  if ((el = d('[data-slot]'))) { if (el.dataset.locked) { toast('His game has started. He is locked in.', true); return; } S.pickSlot = S.pickSlot === el.dataset.slot ? null : el.dataset.slot; render(); if (S.pickSlot && innerWidth < 900) { const pk = document.querySelector('.gside > .stack'); if (pk) pk.scrollIntoView({ behavior: 'smooth' }); } return; }
   if ((el = d('[data-put]'))) { const pid = el.dataset.put || null; const s = S.pickSlot; const cur = { ...(S.ed || myLineupFromWV()) };
     const from = pid && Object.keys(cur).find(k => cur[k] === pid);
     if (from) { const back = cur[s]; if (back && !slotOk(from, (S.P.get(back) || {}).pos)) { cur[from] = null; } else cur[from] = back || null; }
@@ -599,7 +610,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'q') { S.q = e.target.value; render(); }
-  if (id === 'amt' || id === 'rng') { const v = Math.round(Number(e.target.value)); if (v > 0) { S.amt = v; render(); } }
+  if (id === 'amt' || id === 'rng') { const v = Math.round(Number(e.target.value)); if (v > 0) { S.amt = v; syncOffer(id); } }
   if (id === 'tnote' && S.trade) S.trade.note = e.target.value;
 });
 document.addEventListener('change', async e => {
@@ -616,6 +627,21 @@ document.addEventListener('submit', async e => {
   if (f.id === 'joinForm') return act(async () => { const l = await rpc('join_league', { p_code: fd.code, p_team: fd.team }); location.hash = `#/l/${l.id}/league`; return l; }, l => 'You’re in ' + l.name + '.');
 });
 window.addEventListener('hashchange', () => { if (!sess) return; const h = readHash(); if (h) openLeague(h.lid, h.tab || S.tab); else if (S.lid) goHome(); });
+
+/* typing a salary updates the numbers in place, so no keystrokes are lost */
+function syncOffer(from) {
+  const amt = S.amt; const other = from === 'amt' ? $('#rng') : $('#amt'); if (other) other.value = amt;
+  const sum = $('#offerSum');
+  if (sum) {
+    const A = +sum.dataset.a, space = +sum.dataset.space, yrs = +sum.dataset.yrs, l = L();
+    $('#vG').textContent = fm(amt * yrs);
+    const vS = $('#vS'); vS.textContent = fm(space - amt); vS.style.color = space - amt < 0 ? 'var(--red)' : 'inherit';
+    $('#vA').textContent = (amt >= A ? '+' : '−') + fm(Math.abs(A - amt));
+    const b = $('#offerBtn'); if (b) b.disabled = sum.dataset.block === '1' || amt > space || amt < l.min_salary || S.busy;
+  }
+  const d = $('#draftBtn');
+  if (d) { d.textContent = `Draft and sign: ${fm(amt)} × ${S.yrs}`; d.disabled = S.busy || amt < +d.dataset.min || amt > +d.dataset.max; }
+}
 
 /* ---------- live refresh ---------- */
 let polling = false;

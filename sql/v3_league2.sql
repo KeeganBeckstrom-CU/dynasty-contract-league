@@ -29,7 +29,7 @@ begin
   with have as (select p.pos, count(*) n from contracts c join players p on p.id = c.player_id
                 where c.league_id = p_league and c.user_id = p_user group by p.pos),
   target(pos, n) as (values ('QB',3),('RB',8),('WR',9),('TE',3)),
-  pool as (select a.player_id, p.pos, a.b3, p.ppg,
+  pool as (select a.player_id, p.pos, a.b3, p.ppg, coalesce(p.injury, '') inj,
              least(lg.max_salary, greatest(lg.min_salary, round(a.b3 * lg.cap / 1000.0)::int)) ask
            from player_asks a join players p on p.id = a.player_id
            where p.nfl_team <> 'FA'
@@ -38,6 +38,7 @@ begin
   where pool.ask <= budget
   order by (pool.ask <= budget - cushion) desc,
            (coalesce((select h.n from have h where h.pos = pool.pos),0) < (select t.n from target t where t.pos = pool.pos)) desc,
+           (pool.inj in ('Out','Doubtful','Injured Reserve','Suspended')) asc,
            pool.b3 desc, pool.ppg desc nulls last
   limit 1;
   return pid;
@@ -501,12 +502,14 @@ begin
         and (t.proposer = auth.uid() or t.receiver = auth.uid() or t.status = 'accepted' or isc) and t.created_at > now() - interval '120 days'), '[]'));
 end $$;
 
-create or replace function league_feed(p_league uuid, p_before bigint default null)
+drop function if exists league_feed(uuid, bigint);
+create or replace function league_feed(p_league uuid, p_before bigint default null, p_all boolean default false)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
   if not is_member(p_league) then raise exception 'You are not in this league'; end if;
   return coalesce((select jsonb_agg(to_jsonb(e) order by e.id desc) from
-    (select * from league_events where league_id = p_league and (p_before is null or id < p_before) order by id desc limit 60) e), '[]');
+    (select * from league_events where league_id = p_league and (p_before is null or id < p_before)
+       and (p_all or not (kind = 'sign' and data->>'how' = 'draft')) order by id desc limit 60) e), '[]');
 end $$;
 
 create or replace function league_history(p_league uuid)
@@ -536,7 +539,7 @@ grant execute on function
   start_draft(uuid), draft_pick_player(uuid,text,int,int), draft_expire(uuid), set_autodraft(uuid,uuid,boolean), set_queue(uuid,text[]),
   make_offer(uuid,text,int,int), take_counter(uuid,text,int), use_tag(uuid,text), release_player(uuid,text,boolean),
   set_lineup(uuid,int,jsonb), propose_trade(uuid,uuid,text[],text[],text,uuid[],uuid[],int,int), respond_trade(uuid,boolean), cancel_trade(uuid),
-  advance_phase(uuid), league_snapshot(uuid), week_view(uuid,int), league_feed(uuid,bigint), league_history(uuid),
+  advance_phase(uuid), league_snapshot(uuid), week_view(uuid,int), league_feed(uuid,bigint,boolean), league_history(uuid),
   start_rookie_draft(uuid), rookie_pick(uuid,text),
   commish_undo_pick(uuid), commish_cancel_trade(uuid), commish_reverse_trade(uuid), commish_edit_contract(uuid,text,int,int),
   commish_drop_player(uuid,text), commish_claim_code(uuid,uuid), claim_team(text,text), commish_transfer(uuid,uuid), commish_remove_team(uuid,uuid)

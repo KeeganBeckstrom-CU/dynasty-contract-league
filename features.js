@@ -198,7 +198,9 @@ function eventLine(e) {
     case 'release': return `${who} released ${pn}${d.free ? ' with their free cut' : d.dead ? ` (${fm(d.dead)} dead money × ${d.years})` : ''}`;
     case 'lowball': return `${who} gave ${pn}'s agent a ${String(d.tier || 'low').toLowerCase()} offer. His ask is up ${Math.round((d.pct || 0) * 100)}%.`;
     case 'walk': return `${pn} walked away from ${who}.`;
-    case 'trade': { const t = (S.snap.trades || []).find(x => x.id === d.trade); return `${who} and <b>${esc(mem(e.other).team)}</b> made a trade${t ? ': ' + [...t.give_players, ...t.get_players].map(id => esc((S.P.get(id) || {}).name || '')).filter(Boolean).join(', ') : ''}`; }
+    case 'trade': { const t = (S.snap.trades || []).find(x => x.id === d.trade);
+      const side = (pl, pk, cap) => [...pl.map(id => esc((S.P.get(id) || {}).name || 'a player')), ...pk.map(id => { const r = (S.snap.rookie_picks || []).find(x => x.id === id); return r ? r.season + ' R' + r.round + ' pick' : 'a rookie pick'; }), ...(cap ? [fm(cap) + ' of cap'] : [])].join(', ') || 'nothing';
+      return t ? `${who} sent ${side(t.give_players, t.give_picks || [], t.give_cap)} to <b>${esc(mem(e.other).team)}</b> for ${side(t.get_players, t.get_picks || [], t.get_cap)}` : `${who} and <b>${esc(mem(e.other).team)}</b> made a trade`; }
     case 'join': return `${who} joined the league`;
     case 'phase': return d.phase === 'fa' ? `Free agency is open` : d.phase === 'season' ? `The ${d.season} season started` : d.phase === 'draft' ? 'The draft started' : `League moved to ${d.phase}`;
     case 'champion': return `🏆 ${who} won the ${d.season} title`;
@@ -220,8 +222,9 @@ function feedView() {
 }
 function ago(t) { const s = (nowS() - new Date(t)) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : s < 604800 ? Math.floor(s / 86400) + 'd' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }
 async function loadFeed(more) {
+  if (!more) S.feedEnd = false;
   const before = more && S.feed && S.feed.length ? S.feed[S.feed.length - 1].id : null;
-  const rows = await rpc('league_feed', { p_league: S.lid, p_before: before });
+  const rows = await rpc('league_feed', { p_league: S.lid, p_before: before, p_all: S.feedHideDraft === false });
   S.feed = more ? [...(S.feed || []), ...rows] : rows; if (rows.length < 60) S.feedEnd = true;
 }
 
@@ -333,7 +336,7 @@ document.addEventListener('click', async e => {
 }, true);
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'feedDraft') { S.feedHideDraft = !t.checked; render(); }
+  if (t.id === 'feedDraft') { S.feedHideDraft = !t.checked; S.feed = null; S.feedEnd = false; render(); }
   if (t.id === 'h2hSel') { S.h2h = t.value; render(); }
   if (t.id === 'ecP') { const c = owner(t.value); S.edit = c ? { pid: t.value, s: c.salary, y: c.years_left } : null; render(); }
   if (t.id === 'tgc' && S.trade) { S.trade.gc = Math.max(0, Math.round(Number(t.value) || 0)); render(); }

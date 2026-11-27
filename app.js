@@ -188,7 +188,7 @@ function render() {
 }
 function topBar() {
   const l = L();
-  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${PHASE[l.phase]} · ${l.season}${l.phase === 'season' || l.phase === 'fa' ? ' · Week ' + l.week : ''}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
+  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${PHASE[l.phase]} · ${l.season}${l.phase === 'season' ? ' · Week ' + l.week : ''}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
   return `<header class="top"><div class="brand" data-act="home"><span class="mark">◆</span></div>${left}<span class="grow"></span>
     ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capView(me()))}</b></div>` : ''}
     <button class="btn ghost sm" data-act="${l ? 'home' : 'signout'}">${l ? 'Leagues' : 'Sign out'}</button></header>`;

@@ -73,7 +73,7 @@ function draftTab() { return L().phase === 'draft' ? baseDraftTab() : rookieDraf
 function rookieDraftTab() {
   const l = L(); const rp = (S.snap.rookie_picks || []).filter(r => r.season === l.season + 1 && r.pick_no).sort((a, b) => a.pick_no - b.pick_no);
   const total = rp.length; const on = l.rookie_status === 'draft' ? rp.find(r => !r.player_id && !r.skipped) : null; const mineOn = on && on.owner === me();
-  const sal = k => Math.max(1, Math.round(25 - 24 * (k - 1) / Math.max(1, total - 1)));
+  const sal = k => Math.max(l.min_salary, Math.round(l.cap * (25 - 24 * (k - 1) / Math.max(1, total - 1)) / 1000));
   const board = rp.map(r => { const p = r.player_id && S.P.get(r.player_id);
     return `<div class="pickc ${r.owner === me() ? 'me' : ''} ${!r.player_id && !r.skipped ? 'next' : ''}"><span class="tiny mute">R${r.round} · #${r.pick_no} · ${fm(sal(r.pick_no))} × ${r.round === 1 ? 4 : 3}</span><b style="font-size:13.5px">${p ? esc(p.name) : r.skipped ? '<span class="dim">Skipped</span>' : esc(mem(r.owner).team)}</b>${p ? `<span class="small">${posTag(p.pos)} ${esc(mem(r.owner).team)}</span>` : ''}</div>`; }).join('');
   const pool = [...S.P.values()].filter(p => p.experience === 0 && !owner(p.id) && (S.pos === 'All' || p.pos === S.pos) && (!S.q || p.name.toLowerCase().includes(S.q.toLowerCase())))
@@ -90,7 +90,7 @@ function rookieDraftTab() {
       <button class="btn ${myAuto ? 'cy' : ''} sm" data-act="auto">${myAuto ? 'Auto-pick on' : 'Auto-pick off'}</button></div></div></section>
     <div class="board">${board}</div>
     <div class="grid gside"><section class="card sec">${filterBar(false)}<div class="list">${playerRows(pool, S.sel, S.snap.queue || [])}</div>
-      <p class="tiny dim">Rookies are first-year NFL players nobody in the league has signed. Slot salaries run from $25 at pick 1 down to $1. First-rounders get 4 years, everyone else 3. A team with no cap or roster room has its pick skipped.</p></section>
+      <p class="tiny dim">Rookies are first-year NFL players nobody in the league has signed. Slot salaries run from ${fm(l.cap * .025)} at pick 1 down to ${fm(l.min_salary)}. First-rounders get 4 years, everyone else 3. A team with no cap or roster room has its pick skipped.</p></section>
       <div class="stack">${form}${queueCard(id => { const x = S.P.get(id); return x && x.experience === 0 && !owner(id); })}</div></div></div>`;
 }
 // the clock also runs during the rookie draft
@@ -139,9 +139,9 @@ function tradesTab() {
     builder = `<section class="card hl stack"><div class="between"><h2>New trade</h2><button class="btn ghost sm" data-act="closeTrade">Close</button></div>
       <label class="f"><span>Trade with</span><select id="tto"><option value="">Pick a team</option>${other.map(m => `<option value="${m.user_id}" ${T.to === m.user_id ? 'selected' : ''}>${esc(m.team)}</option>`).join('')}</select></label>
       ${T.to ? `<div class="grid g2"><div class="sec"><h3>You give</h3><div class="list" style="max-height:340px">${sideList(me(), T.give, 'give')}${pickList(me(), T.gp, 'gp')}</div>
-          <label class="f"><span>Cap space you send</span><div class="money"><input id="tgc" type="number" min="0" value="${T.gc}"></div></label></div>
+          <label class="f"><span>Cap space you send (millions)</span><div class="money"><input id="tgc" type="number" step="0.1" min="0" value="${toM(T.gc)}"></div></label></div>
         <div class="sec"><h3>You get</h3><div class="list" style="max-height:340px">${sideList(T.to, T.get, 'get')}${pickList(T.to, T.tp, 'tp')}</div>
-          <label class="f"><span>Cap space they send</span><div class="money"><input id="ttc" type="number" min="0" value="${T.tc}"></div></label></div></div>
+          <label class="f"><span>Cap space they send (millions)</span><div class="money"><input id="ttc" type="number" step="0.1" min="0" value="${toM(T.tc)}"></div></label></div></div>
       <div class="row" style="gap:22px"><div class="stat"><b style="color:${myAfter < 0 ? 'var(--red)' : 'inherit'}">${fm(myAfter)}</b><span>Your space after</span></div><div class="stat"><b style="color:${thAfter < 0 ? 'var(--red)' : 'inherit'}">${fm(thAfter)}</b><span>Their space after</span></div></div>
       <p class="tiny dim">Cap space moves for ${isFA() ? 'next season' : 'this season'} only: a charge on the team that sends it and a credit for the team that gets it.</p>
       <input id="tnote" maxlength="280" placeholder="Add a note (optional)" value="${esc(T.note || '')}">
@@ -181,7 +181,7 @@ function leagueHome() {
       <li>Snake draft: you offer each pick a contract on the spot, at or above his ask.</li>
       <li>Free agents: 5 offers per player during the season, 3 in free agency. Lowball him and his price climbs 5–20%. Lowball twice and he walks.</li>
       <li>Free agency: extend players in their last year, use one franchise tag, and get one free cut. Deals signed then start next season.</li>
-      <li>Rookie draft each offseason, ${l.rookie_rounds} rounds, worst record first. Slot salaries $25 down to $1; first-rounders 4 years, others 3.</li>
+      <li>Rookie draft each offseason, ${l.rookie_rounds} rounds, worst record first. Slot salaries ${fm(l.cap * .025)} down to ${fm(l.min_salary)}; first-rounders 4 years, others 3.</li>
       <li>Releasing a player leaves ${l.cut_pct}% of his salary as dead money for the rest of his deal.</li>
       <li>Trades can include players, rookie picks and cap space.</li>
       <li>Lineup: QB, 2 RB, 2 WR, TE, 2 FLEX, SUPERFLEX. Set it every week; empty spots score 0. Players lock at kickoff. Prices and injuries refresh every morning.</li></ul></section></div></div>`;
@@ -284,7 +284,7 @@ function commishView() {
       <p class="tiny dim">Hand off gives you a one-time code. Send it to the new owner; they enter it on the home screen under "Take over a team" and get that team's roster, contracts and picks.</p></section></div>
     <div class="stack"><section class="card stack"><h3>Edit a contract</h3>
       <label class="f"><span>Player</span><select id="ecP"><option value="">Pick a player</option>${allOwned.map(({ c, p }) => `<option value="${c.player_id}" ${ec.pid === c.player_id ? 'selected' : ''}>${esc(p.name)} · ${esc(mem(c.user_id).team)} · ${fm(c.salary)} × ${c.years_left}</option>`).join('')}</select></label>
-      ${ec.pid ? `<div class="grid g2" style="gap:10px"><label class="f"><span>Salary</span><div class="money"><input id="ecS" type="number" min="0" max="${l.max_salary}" value="${ec.s}"></div></label><label class="f"><span>Years left</span><select id="ecY">${[1,2,3,4,5].map(y => `<option ${y === ec.y ? 'selected' : ''}>${y}</option>`).join('')}</select></label></div>
+      ${ec.pid ? `<div class="grid g2" style="gap:10px"><label class="f"><span>Salary (millions)</span><div class="money"><input id="ecS" type="number" step="0.1" min="0" max="${toM(l.max_salary)}" value="${toM(ec.s)}"></div></label><label class="f"><span>Years left</span><select id="ecY">${[1,2,3,4,5].map(y => `<option ${y === ec.y ? 'selected' : ''}>${y}</option>`).join('')}</select></label></div>
         <div class="row"><button class="btn go" data-act="saveContract">Save contract</button><button class="btn bad" data-act="dropContract">Remove from team (no dead money)</button></div>` : ''}
       <p class="tiny dim">Every commissioner change shows up in the league's activity feed.</p></section></div></div>`;
 }
@@ -315,7 +315,7 @@ Object.assign(handlers, {
   rookiePick: () => act(async () => { const p = S.P.get(S.sel); await rpc('rookie_pick', { p_league: S.lid, p_player: S.sel }); S.sel = null; await loadSnap(); return p.name + ' drafted.'; }, r => r),
   startRookie: async () => { if (await ask('Start the rookie draft?', 'Worst record picks first, the champion picks last. The pick clock and auto-pick work like the main draft.', 'Start')) await act(async () => { await rpc('start_rookie_draft', { p_league: S.lid }); await loadSnap(); S.tab = 'draft'; setHash(); }, 'The rookie draft is on.'); },
   undoPick: async () => { if (await ask('Undo the last pick?', 'The player goes back to the pool and that team is on the clock again. Their auto-draft is turned off.', 'Undo', true)) await act(async () => { const n = await rpc('commish_undo_pick', { p_league: S.lid }); await loadSnap(); return 'Pick undone: ' + n; }, r => r); },
-  saveContract: () => act(async () => { const e = S.edit; await rpc('commish_edit_contract', { p_league: S.lid, p_player: e.pid, p_salary: Number($('#ecS').value), p_years: Number($('#ecY').value) }); S.edit = null; await loadSnap(); }, 'Contract updated.'),
+  saveContract: () => act(async () => { const e = S.edit; await rpc('commish_edit_contract', { p_league: S.lid, p_player: e.pid, p_salary: fromM($('#ecS').value), p_years: Number($('#ecY').value) }); S.edit = null; await loadSnap(); }, 'Contract updated.'),
   dropContract: async () => { const e = S.edit; const p = S.P.get(e.pid); if (await ask('Remove ' + p.name + '?', 'He leaves the team with no dead money. This shows in the activity feed.', 'Remove', true)) await act(async () => { await rpc('commish_drop_player', { p_league: S.lid, p_player: e.pid }); S.edit = null; await loadSnap(); }, 'Player removed.'); },
   moreFeed: () => act(async () => { await loadFeed(true); }),
   pushOn: () => act(async () => {
@@ -346,8 +346,8 @@ document.addEventListener('change', e => {
   if (t.id === 'feedDraft') { S.feedHideDraft = !t.checked; S.feed = null; S.feedEnd = false; render(); }
   if (t.id === 'h2hSel') { S.h2h = t.value; render(); }
   if (t.id === 'ecP') { const c = owner(t.value); S.edit = c ? { pid: t.value, s: c.salary, y: c.years_left } : null; render(); }
-  if (t.id === 'tgc' && S.trade) { S.trade.gc = Math.max(0, Math.round(Number(t.value) || 0)); render(); }
-  if (t.id === 'ttc' && S.trade) { S.trade.tc = Math.max(0, Math.round(Number(t.value) || 0)); render(); }
+  if (t.id === 'tgc' && S.trade) { S.trade.gc = Math.max(0, fromM(t.value) || 0); render(); }
+  if (t.id === 'ttc' && S.trade) { S.trade.tc = Math.max(0, fromM(t.value) || 0); render(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'hq') { S.hq = e.target.value; render(); } });
 document.addEventListener('submit', e => {

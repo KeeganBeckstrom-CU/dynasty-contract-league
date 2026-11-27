@@ -11,7 +11,10 @@ const TIMERS = [[30,'30 sec'],[60,'1 min'],[120,'2 min'],[300,'5 min'],[3600,'1 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
-const fm = n => '$' + Math.round(n || 0).toLocaleString('en-US');
+// money is stored in $100K units: 2550 = $255M, 8 = $0.8M
+const fm = n => { const m = Math.round(n || 0) / 10; return (m < 0 ? '-$' : '$') + Math.abs(m).toFixed(1).replace(/\.0$/, '') + 'M'; };
+const toM = u => (Math.round(u || 0) / 10).toFixed(1);
+const fromM = v => Math.round(Number(v) * 10);
 const f1 = n => n == null ? '–' : (Math.round(n * 10) / 10).toFixed(1);
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
 const pick = (arr, seed) => arr[hash(seed) % arr.length];
@@ -97,7 +100,7 @@ function agentLine(h) {
 }
 
 /* ---------- loading ---------- */
-const PKEY = 'dcl-players-v2';
+const PKEY = 'dcl-players-v3';
 async function fetchPlayers() {
   const [ps, as] = await Promise.all([
     get('players?select=id,name,pos,nfl_team,age,jersey,status,ppg,games,ppg_prev,games_prev,injury,experience&limit=3000'),
@@ -203,7 +206,7 @@ function navBar() {
 function authView() {
   const up = S.authMode === 'up';
   return `<main><section class="auth stack">
-    <div class="row"><span class="mark bigmark">◆</span><div><h1>Dynasty Contract League</h1><p class="mute">Contracts, a $1,000 cap, and agents who remember how you treated them.</p></div></div>
+    <div class="row"><span class="mark bigmark">◆</span><div><h1>Dynasty Contract League</h1><p class="mute">Contracts, a $255M cap, and agents who remember how you treated them.</p></div></div>
     <div class="card stack">
       <div class="seg"><button data-auth="in" class="${up ? '' : 'on'}">Sign in</button><button data-auth="up" class="${up ? 'on' : ''}">Create account</button></div>
       <form id="authForm" class="stack">
@@ -247,7 +250,7 @@ function homeView() {
             <label class="f"><span>Pick clock</span><select name="clock">${TIMERS.map(([v, t]) => `<option value="${v}" ${v === 120 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
             <label class="f"><span>First week</span><select name="week">${Array.from({ length: 17 }, (_, i) => `<option ${i === 0 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
           </div>
-          <p class="small mute">$1,000 cap, 28-man rosters, 1 QB · 2 RB · 2 WR · 1 TE · 2 FLEX · 1 SF, 1.5 points per TE catch. If you draft after your first week has passed, the season starts with the next week.</p>
+          <p class="small mute">$255M cap, 28-man rosters, 1 QB · 2 RB · 2 WR · 1 TE · 2 FLEX · 1 SF, 1.5 points per TE catch. If you draft after your first week has passed, the season starts with the next week.</p>
           <button class="btn go" ${S.busy ? 'disabled' : ''}>Create league</button>
         </form></section>
       <section class="card stack"><h2>Join a league</h2>
@@ -392,7 +395,7 @@ function dealPanel(p) {
       ${mood ? `<span class="chip" style="color:var(--red);border-color:rgba(255,84,112,.4)">Ask up ${mood}%</span>` : ''}</div>
     <div><span class="up mute">Contract length · his ask</span><div class="lens" style="margin-top:6px">${[1,2,3,4,5].map(y => `<button data-yrs="${y}" class="${y === yrs ? 'on' : ''}"><span>${y} yr</span><b>${fm(askOf(p.id, y, mark))}</b></button>`).join('')}</div></div>
     <div class="grid g2" style="gap:10px;align-items:end"><label class="f"><span>Your offer per year</span><input type="range" id="rng" min="${l.min_salary}" max="${hi}" value="${Math.min(amt, hi)}"></label>
-      <label class="f"><span>Salary</span><div class="money"><input id="amt" type="number" inputmode="numeric" min="${l.min_salary}" max="${l.max_salary}" value="${amt}"></div></label></div>
+      <label class="f"><span>Salary (millions)</span><div class="money"><input id="amt" type="number" inputmode="decimal" step="0.1" min="${toM(l.min_salary)}" max="${toM(l.max_salary)}" value="${toM(amt)}"></div></label></div>
     <div class="row" style="gap:22px" id="offerSum" data-a="${A}" data-space="${space}" data-yrs="${yrs}" data-lim="${left}" data-block="${t.walked || left < 1 || full ? 1 : 0}"><div class="stat"><b id="vG">${fm(amt * yrs)}</b><span>Guaranteed</span></div><div class="stat"><b id="vS" style="color:${space - amt < 0 ? 'var(--red)' : 'inherit'}">${fm(space - amt)}</b><span>Space after</span></div><div class="stat"><b id="vA">${amt >= A ? '+' : '−'}${fm(Math.abs(A - amt))}</b><span>Vs. his ask</span></div></div>
     <div class="row"><button class="btn go" id="offerBtn" data-act="offer" ${can ? '' : 'disabled'}>Make offer (${left} left)</button>
       ${counter && !t.walked ? `<button class="btn cy" data-act="counter" ${counter <= space && !S.busy && !full ? '' : 'disabled'}>Take his counter: ${fm(counter)}</button>` : ''}</div>
@@ -419,8 +422,8 @@ function baseDraftTab() {
       const A = askOf(p.id, S.yrs); if (S.amt == null || S.amt < A) S.amt = A;
       form = `<section class="card hl stack"><div class="row">${logo(p.nfl_team, 'lg')}<div class="grow"><h2>${esc(p.name)}</h2><span class="small mute">${posTag(p.pos)} ${esc(p.nfl_team)} · age ${p.age ?? '–'} · ${f1(p.ppg)} PPG</span></div></div>
         <div class="lens">${[1,2,3,4,5].map(y => `<button data-yrs="${y}" class="${y === S.yrs ? 'on' : ''}"><span>${y} yr</span><b>${fm(askOf(p.id, y))}</b></button>`).join('')}</div>
-        <label class="f"><span>Salary (at least his ask)</span><div class="money"><input id="amt" type="number" inputmode="numeric" min="${A}" max="${l.max_salary}" value="${S.amt}"></div></label>
-        <p class="small ${A > maxSpend ? '' : 'mute'}" style="${A > maxSpend ? 'color:var(--red)' : ''}">You can spend up to ${fm(maxSpend)} on this pick and still fill your roster at $${l.min_salary} a spot.</p>
+        <label class="f"><span>Salary in millions (at least his ask)</span><div class="money"><input id="amt" type="number" inputmode="decimal" step="0.1" min="${toM(A)}" max="${toM(l.max_salary)}" value="${toM(S.amt)}"></div></label>
+        <p class="small ${A > maxSpend ? '' : 'mute'}" style="${A > maxSpend ? 'color:var(--red)' : ''}">You can spend up to ${fm(maxSpend)} on this pick and still fill your roster at ${fm(l.min_salary)} a spot.</p>
         <button class="btn go" id="draftBtn" data-act="draft" data-min="${A}" data-max="${maxSpend}" ${S.busy || A > maxSpend || S.amt > maxSpend ? 'disabled' : ''}>Draft and sign: ${fm(S.amt)} × ${S.yrs}</button></section>`;
     } else form = `<section class="card hl"><p><b>You're on the clock.</b> Pick a player from the list.</p></section>`;
   }
@@ -453,8 +456,8 @@ const handlers = {
   saveSettings: () => act(async () => { const l = L(); await rpc('league_settings', { p_league: S.lid, p_pick_seconds: Number(($('#setClock') || {}).value ?? l.pick_seconds), p_start_week: Number(($('#setWeek') || {}).value ?? l.start_week) }); await loadSnap(); }, 'Settings saved.'),
   advance: async () => { const l = L(); const to = l.phase === 'season' ? 'free agency' : `the ${l.season + 1} season`; if (await ask('Move to ' + to + '?', 'This affects every team and cannot be undone.', 'Continue')) await act(async () => { await rpc('advance_phase', { p_league: S.lid }); S.week = null; await reloadAll(); const tabs = tabsFor(L()).map(t => t[0]); if (!tabs.includes(S.tab)) S.tab = tabs[0]; setHash(); }, 'Done.'); },
   auto: () => act(async () => { const on = !(members().find(m => m.user_id === me()) || {}).autodraft; await rpc('set_autodraft', { p_league: S.lid, p_user: me(), p_on: on }); await loadSnap(); }, r => 'Auto-draft updated.'),
-  draft: () => act(async () => { const p = S.P.get(S.sel); const amt = Math.round(Number(($('#amt') || {}).value || S.amt)); await rpc('draft_pick_player', { p_league: S.lid, p_player: S.sel, p_salary: amt, p_years: S.yrs }); S.sel = null; S.amt = null; await loadSnap(); return p.name + ' signed: ' + fm(amt) + ' × ' + S.yrs; }, r => r),
-  offer: () => act(async () => { const p = S.P.get(S.sel); const amt = Math.round(Number(($('#amt') || {}).value || S.amt)); const r = await rpc('make_offer', { p_league: S.lid, p_player: S.sel, p_salary: amt, p_years: S.yrs }); await loadSnap(); await loadTalks(); S.amt = null; return (r.k === 'ok' ? '✅ ' : '') + agentLine(r); }, r => r),
+  draft: () => act(async () => { const p = S.P.get(S.sel); const amt = $('#amt') ? fromM($('#amt').value) : S.amt; await rpc('draft_pick_player', { p_league: S.lid, p_player: S.sel, p_salary: amt, p_years: S.yrs }); S.sel = null; S.amt = null; await loadSnap(); return p.name + ' signed: ' + fm(amt) + ' × ' + S.yrs; }, r => r),
+  offer: () => act(async () => { const p = S.P.get(S.sel); const amt = $('#amt') ? fromM($('#amt').value) : S.amt; const r = await rpc('make_offer', { p_league: S.lid, p_player: S.sel, p_salary: amt, p_years: S.yrs }); await loadSnap(); await loadTalks(); S.amt = null; return (r.k === 'ok' ? '✅ ' : '') + agentLine(r); }, r => r),
   counter: () => act(async () => { const r = await rpc('take_counter', { p_league: S.lid, p_player: S.sel, p_years: S.yrs }); await loadSnap(); await loadTalks(); S.amt = null; return 'Signed at ' + fm(r.a) + ' × ' + r.y; }, r => r),
   saveLineup: () => act(async () => { await rpc('set_lineup', { p_league: S.lid, p_week: S.week, p_slots: S.ed }); await loadWeek(); }, 'Lineup saved.'),
   resetLineup: () => { S.ed = null; S.pickSlot = null; render(); },
@@ -496,7 +499,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'q') { S.q = e.target.value; render(); }
-  if (id === 'amt' || id === 'rng') { const v = Math.round(Number(e.target.value)); if (v > 0) { S.amt = v; syncOffer(id); } }
+  if (id === 'amt' || id === 'rng') { const v = id === 'amt' ? fromM(e.target.value) : Math.round(Number(e.target.value)); if (v > 0) { S.amt = v; syncOffer(id); } }
   if (id === 'tnote' && S.trade) S.trade.note = e.target.value;
 });
 document.addEventListener('change', async e => {
@@ -516,7 +519,7 @@ window.addEventListener('hashchange', () => { if (!sess) return; const h = readH
 
 /* typing a salary updates the numbers in place, so no keystrokes are lost */
 function syncOffer(from) {
-  const amt = S.amt; const other = from === 'amt' ? $('#rng') : $('#amt'); if (other) other.value = amt;
+  const amt = S.amt; const other = from === 'amt' ? $('#rng') : $('#amt'); if (other) other.value = from === 'amt' ? amt : toM(amt);
   const sum = $('#offerSum');
   if (sum) {
     const A = +sum.dataset.a, space = +sum.dataset.space, yrs = +sum.dataset.yrs, l = L();

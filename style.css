@@ -191,8 +191,8 @@ input[type=range]{padding:0;min-height:30px;accent-color:var(--volt);background:
   background:#101a10;border:1px solid var(--volt2);padding:12px 16px;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);max-width:min(92vw,440px);font-weight:500;animation:rise .2s ease-out}
 .toast.bad{background:#1d0d12;border-color:var(--red)}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}}
-.modal{position:fixed;inset:0;z-index:70;background:rgba(3,5,8,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
-.modal .card{max-width:440px;width:100%}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(3,5,8,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal .card{max-width:440px;width:100%;margin:auto 0}
 .empty{padding:28px 12px;text-align:center;color:var(--mute)}
 .auth{max-width:420px;margin:7vh auto 0}
 .auth .bigmark{width:58px;height:58px;border-radius:16px;font-size:28px}
@@ -294,3 +294,6 @@ table.glog td:nth-child(3){color:var(--mute);min-width:120px}
 .tile{padding:9px 8px}
 .tile b{font-size:18px}
 .tile b small{font-size:11px;font-family:var(--body)}
+
+/* theme picker: compact on phones so it fits */
+@media (max-width:520px){.themes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.thm .sw{height:54px}.thm span{font-size:11px}.thm{padding:6px}}

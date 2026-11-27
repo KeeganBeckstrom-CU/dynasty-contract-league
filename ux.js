@@ -208,7 +208,7 @@ filtered = function (freeOnly) {
 playerRows = function (list, sel, queue) {
   const q = new Set(queue || []); const w = watchSet();
   return list.slice(0, 200).map(({ p, a, own }) => `<div class="row" style="flex-wrap:nowrap;gap:2px">${queue ? `<button class="btn ghost sm" data-q="${p.id}" title="${q.has(p.id) ? 'Remove from queue' : 'Add to queue'}" style="padding:0 6px;color:${q.has(p.id) ? 'var(--gold)' : 'var(--dim)'}">${q.has(p.id) ? '★' : '☆'}</button>` : ''}
-    <button class="pl ${sel === p.id ? 'sel' : ''}" data-sel="${p.id}">${avatar(p, 38)}
+    <button class="pl ${sel === p.id ? 'sel' : ''}" data-sel="${p.id}">${logo(p.nfl_team)}
     <span class="grow" style="min-width:0"><span class="nm ell">${w.has(p.id) && !queue ? '<span style="color:var(--gold)">★</span> ' : ''}${esc(p.name)} ${injTag(p)}${rookieTag(p)}</span><span class="sub ell">${posTag(p.pos)} ${esc(teamLabel(p))} · ${p.games ? f1(p.ppg) + ' ppg' : p.ppg_prev ? f1(p.ppg_prev) + ' last yr' : '–'}${p.age ? ' · ' + p.age : ''}${own ? ' · <span style="color:var(--cyan)">' + esc(own) + '</span>' : ''}</span></span>
     <span class="pr">${a == null ? '' : fm(a)}</span></button>
     <button class="btn ghost sm info" data-card="${p.id}" aria-label="Profile for ${esc(p.name)}">ⓘ</button></div>`).join('') || `<p class="empty">${S.who === 'watch' ? 'No one on your watchlist. Tap ☆ Watch on any player profile.' : 'No players match.'}</p>`;
@@ -243,3 +243,4 @@ const _render = render;
 render = function (...a) { _render(...a); if (document.getElementById('pcard')) refreshCard(); };
 
 boot();
+window.addEventListener('hashchange', () => closeCard());

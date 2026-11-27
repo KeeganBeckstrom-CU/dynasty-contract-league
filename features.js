@@ -184,7 +184,7 @@ function leagueHome() {
       <li>Rookie draft each offseason, ${l.rookie_rounds} rounds, worst record first. Slot salaries $25 down to $1; first-rounders 4 years, others 3.</li>
       <li>Releasing a player leaves ${l.cut_pct}% of his salary as dead money for the rest of his deal.</li>
       <li>Trades can include players, rookie picks and cap space.</li>
-      <li>Lineup: QB, 2 RB, 2 WR, TE, 2 FLEX, SUPERFLEX. Players lock at kickoff. Prices and injuries refresh every morning.</li></ul></section></div></div>`;
+      <li>Lineup: QB, 2 RB, 2 WR, TE, 2 FLEX, SUPERFLEX. Set it every week; empty spots score 0. Players lock at kickoff. Prices and injuries refresh every morning.</li></ul></section></div></div>`;
 }
 
 /* activity feed */
@@ -294,7 +294,7 @@ function alertsCard() {
   const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const ios = /iPhone|iPad/.test(navigator.userAgent) && !window.navigator.standalone;
   return `<section class="card sec"><h3>Phone alerts</h3>
-    <p class="small mute">On the clock, trade offers and answers, and starters who are out or on bye.</p>
+    <p class="small mute">On the clock, trade offers and answers, empty lineup spots, and starters who are out or on bye.</p>
     ${!ok ? `<p class="small" style="color:var(--gold)">${ios ? 'On iPhone, tap Share → Add to Home Screen, open the app from your home screen, then turn alerts on here.' : 'This browser does not support alerts.'}</p>`
       : S.pushOn ? `<div class="row"><span class="chip on">Alerts on for this device</span><button class="btn ghost sm" data-act="pushOff">Turn off</button></div>`
       : `<button class="btn cy" data-act="pushOn" ${S.busy ? 'disabled' : ''}>Turn on alerts</button>`}</section>`;
@@ -305,6 +305,13 @@ async function checkPush() { try { if (!('serviceWorker' in navigator)) return; 
 
 /* ---------- new actions ---------- */
 Object.assign(handlers, {
+  copyLast: () => act(async () => {
+    const prev = await rpc('week_view', { p_league: S.lid, p_week: S.week - 1 });
+    const arr = (prev.lineups || {})[me()] || []; const owned = new Set(mine().map(c => c.player_id)); const ed = {};
+    SLOTS.forEach((s, i) => { const pid = arr[i] && arr[i].player_id; ed[s] = pid && owned.has(pid) ? pid : null; });
+    if (!Object.values(ed).some(Boolean)) throw new Error('You didn\u2019t save a lineup last week.');
+    S.ed = ed;
+  }, 'Last week\u2019s lineup copied. Check it, then save.'),
   rookiePick: () => act(async () => { const p = S.P.get(S.sel); await rpc('rookie_pick', { p_league: S.lid, p_player: S.sel }); S.sel = null; await loadSnap(); return p.name + ' drafted.'; }, r => r),
   startRookie: async () => { if (await ask('Start the rookie draft?', 'Worst record picks first, the champion picks last. The pick clock and auto-pick work like the main draft.', 'Start')) await act(async () => { await rpc('start_rookie_draft', { p_league: S.lid }); await loadSnap(); S.tab = 'draft'; setHash(); }, 'The rookie draft is on.'); },
   undoPick: async () => { if (await ask('Undo the last pick?', 'The player goes back to the pool and that team is on the clock again. Their auto-draft is turned off.', 'Undo', true)) await act(async () => { const n = await rpc('commish_undo_pick', { p_league: S.lid }); await loadSnap(); return 'Pick undone: ' + n; }, r => r); },

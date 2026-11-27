@@ -337,7 +337,7 @@ function lineupTab() {
   const bench = mine().map(c => S.P.get(c.player_id)).filter(p => p && !inLineup.has(p.id)).sort((a, b) => 'QBRBWRTE'.indexOf(a.pos) - 'QBRBWRTE'.indexOf(b.pos) || (b.ppg || 0) - (a.ppg || 0));
   const total = Object.values(cur).reduce((t, pid) => t + (pid && pts[pid] || 0), 0);
   return `<div class="stack"><div class="between">${weekPicker()}<div class="row">${S.ed ? '<button class="btn ghost sm" data-act="resetLineup">Undo</button>' : ''}<button class="btn go" data-act="saveLineup" ${S.ed && !S.busy ? '' : 'disabled'}>Save lineup</button></div></div>
-    ${!S.wv.saved && !S.ed ? '<p class="small mute">This is your auto lineup (best season averages, skipping byes and IR). It locks in when the week kicks off unless you save changes.</p>' : ''}
+    ${!S.wv.saved && !S.ed ? `<div class="banner small row" style="justify-content:space-between"><span>No lineup saved for week ${S.week} yet. Empty spots score 0.</span>${S.week > L().start_week ? '<button class="btn sm" data-act="copyLast">Use last week\u2019s lineup</button>' : ''}</div>` : ''}
     <div class="grid gside"><section class="sec"><div class="between"><h3>Starters</h3><span class="num" style="font-size:22px">${f1(total)} pts</span></div>${slots}</section>
     <div class="stack">${pickList}<section class="card sec"><h3>Bench</h3>${bench.map(p => `<div class="pl" style="cursor:default">${logo(p.nfl_team, 'sm')}<span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}</span></span><span class="num" style="font-size:18px">${pts[p.id] != null ? f1(pts[p.id]) : ''}</span></div>`).join('') || '<p class="mute">Nobody on the bench.</p>'}</section></div></div></div>`;
 }

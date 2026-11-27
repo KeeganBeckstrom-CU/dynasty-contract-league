@@ -28,6 +28,18 @@ const wKey = () => 'dcl-watch-' + S.lid;
 function watchSet() { try { return new Set(JSON.parse(localStorage.getItem(wKey()) || '[]')); } catch (e) { return new Set(); } }
 function toggleWatch(pid) { const s = watchSet(); s.has(pid) ? s.delete(pid) : s.add(pid); try { localStorage.setItem(wKey(), JSON.stringify([...s])); } catch (e) {} return s.has(pid); }
 
+/* nflverse bio: height, weight, college, draft */
+function bioLine(b) {
+  if (!b) return '';
+  const parts = [];
+  if (b.height) parts.push(`${Math.floor(b.height / 12)}′${b.height % 12}″`);
+  if (b.weight) parts.push(b.weight + ' lbs');
+  if (b.college) parts.push(esc(b.college));
+  parts.push(b.draft_year && b.draft_round ? `${b.draft_year} R${b.draft_round} #${b.draft_pick}${b.draft_team ? ' ' + esc(b.draft_team) : ''}` : b.rookie_season ? 'Undrafted ' + b.rookie_season : '');
+  const pfr = b.pfr_id ? `<a href="https://www.pro-football-reference.com/players/${encodeURIComponent(b.pfr_id[0])}/${encodeURIComponent(b.pfr_id)}.htm" target="_blank" rel="noopener">Career stats</a>` : '';
+  return `<div class="tiny mute" style="margin-top:4px">${parts.filter(Boolean).join(' · ')}${pfr ? ' · ' + pfr : ''}</div>`;
+}
+
 /* ---------- player profile sheet ---------- */
 S.cards = new Map();
 function openCard(pid) {
@@ -88,6 +100,7 @@ function cardHTML(pid) {
       <div class="row" style="flex-wrap:nowrap;gap:14px">${avatar(p, 64)}<div class="grow" style="min-width:0">
         <h2 class="ell">${esc(p.name)}</h2>
         <div class="small mute">${posTag(p.pos)} ${esc(tn)}${p.age ? ' · ' + p.age + ' yrs' : ''}${expLabel(p) ? ' · ' + expLabel(p) : ''}</div>
+        ${bioLine(d && d.bio)}
         <div class="row" style="gap:6px;margin-top:6px">${ownChip}${p.injury ? `<span class="chip" style="color:var(--red);border-color:var(--red)">${esc(p.injury)}</span>` : ''}${p.status === 'RES' ? '<span class="chip">IR</span>' : ''}
           <button class="chip watch ${watching ? 'on' : ''}" data-watch="${pid}">${watching ? '★ Watching' : '☆ Watch'}</button></div></div></div></div>
     <div class="pbody stack">

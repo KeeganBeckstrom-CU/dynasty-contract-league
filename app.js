@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- api ---------- */
 let sess = null; try { sess = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
-const saveSess = s => { sess = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch (e) {} };
+const saveSess = s => { sess = s; if (s && typeof themeFromUser === 'function') themeFromUser(s.user); try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch (e) {} };
 async function http(path, { method = 'GET', body, auth = true } = {}, retry = true) {
   const headers = { apikey: CFG.key, 'Content-Type': 'application/json' };
   if (auth && sess) headers.Authorization = 'Bearer ' + sess.access_token;
@@ -194,6 +194,7 @@ function topBar() {
   const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${PHASE[l.phase]} · ${l.season}${l.phase === 'season' ? ' · Week ' + l.week : ''}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
   return `<header class="top"><div class="brand" data-act="home"><span class="mark">◆</span></div>${left}<span class="grow"></span>
     ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capView(me()))}</b></div>` : ''}
+    <button class="btn ghost sm" data-themes title="Change the look" aria-label="Change the look">🎨</button>
     <button class="btn ghost sm" data-act="${l ? 'home' : 'signout'}">${l ? 'Leagues' : 'Sign out'}</button></header>`;
 }
 function navBar() {

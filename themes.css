@@ -1,0 +1,220 @@
+/* Game skins. <html data-theme="…"> picks one; no attribute = Sunday Broadcast (style.css).
+   All art here is original: pixel shapes drawn with CSS/SVG, no game characters or logos. */
+
+/* ================= 8-BIT (side-scroller) ================= */
+html[data-theme=side]{
+  --bg:#5c94fc;--s1:#c84c0c;--s2:#c84c0c;--s3:#8f2d00;--line:#000;--line2:#000;
+  --ink:#fff;--mute:#ffe2c6;--dim:#ffc9a0;--row:rgba(0,0,0,.35);--field:#1a1a5e;--topbg:#000;
+  --volt:#fcd000;--volt2:#e0b400;--cyan:#9cfcf0;--red:#ffb0b0;--gold:#fcd000;
+  --r:4px;--r2:3px;--disp:"Press Start 2P",monospace;--body:"Space Mono",ui-monospace,monospace;
+}
+html[data-theme=side] body{font-size:13.5px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' shape-rendering='crispEdges'%3E%3Cg fill='%23fff'%3E%3Cpath d='M48 24h24v6h12v6h12v12h6v12H18V48h6V36h12v-6h12z'/%3E%3Cpath d='M216 104h18v6h12v12h6v10H196v-10h8v-12h12z'/%3E%3C/g%3E%3Cg fill='%23bcd6ff'%3E%3Crect x='18' y='56' width='84' height='4'/%3E%3Crect x='196' y='128' width='56' height='4'/%3E%3C/g%3E%3C/svg%3E") 0 0/640px 320px repeat,
+    #5c94fc;background-attachment:fixed;
+}
+html[data-theme=side] h1,html[data-theme=side] h2,html[data-theme=side] h3,html[data-theme=side] .brand-t,
+html[data-theme=side] .num,html[data-theme=side] .stat b,html[data-theme=side] .pl .pr,html[data-theme=side] .score .pts,
+html[data-theme=side] .clock .t,html[data-theme=side] .code{text-shadow:2px 2px 0 #000;letter-spacing:0;line-height:1.25}
+html[data-theme=side] h1{font-size:20px}html[data-theme=side] h2{font-size:16px}html[data-theme=side] h3{font-size:13px}
+html[data-theme=side] .stat b{font-size:18px}html[data-theme=side] .score .pts{font-size:30px}html[data-theme=side] .pl .pr{font-size:13px}
+html[data-theme=side] .lu .p,html[data-theme=side] .slot .p{font-size:13px}html[data-theme=side] .clock .t{font-size:30px}
+html[data-theme=side] .card,html[data-theme=side] .hero,html[data-theme=side] .slot,html[data-theme=side] .mrow,html[data-theme=side] .pickc,html[data-theme=side] .game{
+  background-color:#c84c0c;border:3px solid #000;box-shadow:4px 4px 0 #000;
+  background-image:linear-gradient(to bottom,transparent 14px,#8f2d00 14px,#8f2d00 16px),linear-gradient(to right,transparent 30px,#8f2d00 30px,#8f2d00 32px);background-size:32px 16px}
+html[data-theme=side] .hero::after{display:none}
+html[data-theme=side] .list,html[data-theme=side] .tw,html[data-theme=side] .talk{background:rgba(0,0,0,.42);border-radius:4px;padding:6px}
+html[data-theme=side] .pl:hover,html[data-theme=side] .pl.sel{background:rgba(0,0,0,.4);border-color:#fcd000}
+html[data-theme=side] .top{border-bottom:0;box-shadow:inset 0 -10px 0 #00a800,inset 0 -13px 0 #000;padding-bottom:22px}
+html[data-theme=side] .mark{background:#fcd000;border:3px solid #000;border-radius:50%;color:#000;box-shadow:inset -3px -3px 0 #e08a00}
+html[data-theme=side] .btn{border:3px solid #000;box-shadow:3px 3px 0 #000;border-radius:3px;font-family:"Press Start 2P",monospace;font-size:10px;background:#1a1a5e;color:#fff}
+html[data-theme=side] .btn.go{background:#fcd000;color:#000}
+html[data-theme=side] .btn.cy{background:#00a8a8;color:#fff}html[data-theme=side] .btn.bad{background:#d82800;color:#fff}
+html[data-theme=side] .btn.ghost{background:transparent;box-shadow:none;border-color:transparent;color:#fff}
+html[data-theme=side] .btn:active{transform:translate(3px,3px);box-shadow:none}
+html[data-theme=side] .tabs{background:#000;border-bottom:0}
+html[data-theme=side] .tabs button{font-family:"Press Start 2P",monospace;font-size:9px;color:#fff}
+html[data-theme=side] .tabs button.on{background:#1a1a5e;color:#fcd000;box-shadow:inset 0 0 0 2px #fcd000}
+html[data-theme=side] .chip{border:2px solid #000;border-radius:3px;background:#1a1a5e;color:#fff}
+html[data-theme=side] .chip.on{background:#fcd000;color:#000;border-color:#000}
+html[data-theme=side] .capbar{border:2px solid #000;border-radius:0;height:14px}
+html[data-theme=side] .capbar .u{background:repeating-linear-gradient(90deg,#fcd000 0 8px,#e08a00 8px 10px)}
+html[data-theme=side] .seg{border:3px solid #000;border-radius:3px}
+html[data-theme=side] .seg button.on{background:#fcd000;color:#000;box-shadow:none}
+html[data-theme=side] input,html[data-theme=side] select,html[data-theme=side] textarea{border:3px solid #000;border-radius:3px;color:#fff}
+html[data-theme=side] .pos{border:2px solid #000;border-radius:2px;color:#fff!important}
+html[data-theme=side] .pos.QB{background:#d82800}html[data-theme=side] .pos.RB{background:#00a800}html[data-theme=side] .pos.WR{background:#0058f8}
+html[data-theme=side] .pos.TE{background:#e08a00}html[data-theme=side] .pos.FLEX{background:#6844fc}html[data-theme=side] .pos.SF{background:#000;color:#fcd000!important}
+html[data-theme=side] .toast{background:#1a1a5e;border:3px solid #000;box-shadow:4px 4px 0 #000;border-radius:3px}
+html[data-theme=side] .msg{border:2px solid #000!important;border-radius:3px}
+html[data-theme=side] .msg.ag{background:#1a1a5e}
+
+/* pixel-font themes: keep the top bar and tabs from overflowing */
+html[data-theme=side] .top .stat b,html[data-theme=arcade] .top .stat b{font-size:12px!important}
+html[data-theme=side] .top .lg b,html[data-theme=arcade] .top .lg b{font-size:11px;line-height:1.4}
+html[data-theme=side] .top .lg span,html[data-theme=arcade] .top .lg span,html[data-theme=side] .top .stat span,html[data-theme=arcade] .top .stat span{font-size:10px;white-space:nowrap}
+html[data-theme=side] .top .btn,html[data-theme=arcade] .top .btn{font-size:8px;padding:0 8px}
+
+/* ================= ARCADE (maze) ================= */
+html[data-theme=arcade]{
+  --bg:#000;--s1:#000;--s2:#05051a;--s3:#0b0b2e;--line:#2121ff;--line2:#2121ff;
+  --ink:#fff;--mute:#a8a8ff;--dim:#6b6bd6;--row:rgba(33,33,255,.35);--field:#000;--topbg:rgba(0,0,0,.92);
+  --volt:#ffff00;--volt2:#e6e600;--cyan:#00ffff;--red:#ff0000;--gold:#ffb852;
+  --qb:#ff0000;--rb:#00ff66;--wr:#00ffff;--te:#ffb852;
+  --r:10px;--r2:8px;--disp:"Press Start 2P",monospace;--body:"Space Mono",ui-monospace,monospace;
+}
+html[data-theme=arcade] body{background:radial-gradient(circle,#ffb8ae 0 2px,transparent 2.5px) 0 0/28px 28px,#000;background-attachment:fixed}
+html[data-theme=arcade] h1,html[data-theme=arcade] h2,html[data-theme=arcade] h3{color:#ffff00;letter-spacing:.04em;line-height:1.3}
+html[data-theme=arcade] h1{font-size:20px}html[data-theme=arcade] h2{font-size:16px}html[data-theme=arcade] h3{font-size:12px}
+html[data-theme=arcade] .stat b{font-size:17px}html[data-theme=arcade] .score .pts{font-size:30px}html[data-theme=arcade] .pl .pr{font-size:13px}
+html[data-theme=arcade] .lu .p,html[data-theme=arcade] .slot .p{font-size:13px}html[data-theme=arcade] .clock .t{font-size:30px}
+html[data-theme=arcade] .card,html[data-theme=arcade] .hero,html[data-theme=arcade] .slot,html[data-theme=arcade] .mrow,html[data-theme=arcade] .pickc,html[data-theme=arcade] .game{
+  background:rgba(0,0,0,.94);border:6px double #2121ff;box-shadow:0 0 14px rgba(33,33,255,.55),inset 0 0 12px rgba(33,33,255,.3)}
+html[data-theme=arcade] .hero::after{display:none}
+html[data-theme=arcade] .card.hl{border-color:#ffff00;box-shadow:0 0 16px rgba(255,255,0,.45)}
+html[data-theme=arcade] .score .win,html[data-theme=arcade] .num.win{color:#ffff00;text-shadow:0 0 10px #ffff00}
+html[data-theme=arcade] .top{border-bottom:4px double #2121ff}
+html[data-theme=arcade] .top .lg b{color:#ff0000;font-family:"Press Start 2P",monospace;font-size:13px}
+html[data-theme=arcade] .mark{background:#ffff00;border-radius:50%;clip-path:polygon(100% 22%,50% 50%,100% 78%,100% 100%,0 100%,0 0,100% 0);color:transparent}
+html[data-theme=arcade] .btn{border:3px double #2121ff;border-radius:8px;background:#000;font-family:"Press Start 2P",monospace;font-size:10px}
+html[data-theme=arcade] .btn.go{background:#ffff00;color:#000;border-color:#ffff00;box-shadow:0 0 12px rgba(255,255,0,.6)}
+html[data-theme=arcade] .btn.cy{color:#00ffff;border-color:#00ffff}html[data-theme=arcade] .btn.bad{color:#ff0000;border-color:#ff0000}
+html[data-theme=arcade] .btn.ghost{border-color:transparent}
+html[data-theme=arcade] .tabs{border-bottom:4px double #2121ff;background:#000}
+html[data-theme=arcade] .tabs button{font-family:"Press Start 2P",monospace;font-size:9px}
+html[data-theme=arcade] .tabs button.on{color:#ffff00;background:transparent;box-shadow:inset 0 -3px 0 #ffff00}
+@media (max-width:760px){html[data-theme=arcade] .tabs{border-top:4px double #2121ff;border-bottom:0}html[data-theme=arcade] .tabs button.on{box-shadow:inset 0 3px 0 #ffff00}}
+html[data-theme=arcade] .chip{border-radius:4px;background:#000;border-color:#2121ff}
+html[data-theme=arcade] .chip.on{color:#ffff00;border-color:#ffff00}
+html[data-theme=arcade] .capbar{height:12px;border:2px solid #2121ff;background:#000}
+html[data-theme=arcade] .capbar .u{background:radial-gradient(circle,#ffb8ae 0 3px,transparent 3.5px) 0 50%/12px 12px repeat-x}
+html[data-theme=arcade] .seg button.on{background:#2121ff;color:#fff}
+html[data-theme=arcade] input,html[data-theme=arcade] select,html[data-theme=arcade] textarea{border:2px solid #2121ff;border-radius:6px}
+html[data-theme=arcade] input:focus,html[data-theme=arcade] select:focus{border-color:#ffff00;box-shadow:0 0 10px rgba(255,255,0,.4)}
+html[data-theme=arcade] .pos{background:#000!important;border:2px solid currentColor;border-radius:5px}
+html[data-theme=arcade] .pos.FLEX{color:#ffb8ff}html[data-theme=arcade] .pos.SF{color:#ffff00}
+html[data-theme=arcade] .toast{background:#000;border:4px double #ffff00;border-radius:8px}
+html[data-theme=arcade] .pl.sel{background:rgba(255,255,0,.08);border-color:#ffff00}
+
+/* ================= CRIME SAGA (open-world pause menu) ================= */
+html[data-theme=crime]{
+  --bg:#1a0b2e;--s1:rgba(0,0,0,.66);--s2:rgba(0,0,0,.66);--s3:rgba(255,255,255,.1);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.22);
+  --ink:#fff;--mute:#e7c9dd;--dim:#b892ad;--row:rgba(255,255,255,.08);--field:rgba(0,0,0,.6);--topbg:rgba(10,4,20,.8);
+  --volt:#ffd400;--volt2:#e6bf00;--cyan:#5ee7ff;--red:#ff3d6e;--gold:#4cff6e;
+  --r:3px;--r2:3px;--disp:"Anton","Barlow Condensed",Impact,sans-serif;--body:"Inter",system-ui,sans-serif;
+}
+html[data-theme=crime] body{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='170' viewBox='0 0 600 170'%3E%3Cg fill='%2312061f'%3E%3Cpath d='M0 170V120h30V95h22v25h18V70h30v50h14V100h26V60h12V40h20v20h12v60h20V85h34v35h16V50h28v70h18V92h24v28h20V75h30v45h22V105h20V65h26v55h18V98h22v72z'/%3E%3Cpath d='M455 170V96q2-8 4 0v74zM457 96q-24-6-36 6 14-12 36-4-18-14-36-8 22-6 36 6 8-22 30-24-18 8-26 24 16-10 34-6-22 2-32 10 20-2 32 10-18-6-32-8z'/%3E%3Cpath d='M70 170V108q2-6 4 0v62zM72 108q-20-5-30 5 12-10 30-3-15-12-30-6 18-5 30 5 7-18 25-20-15 7-22 20 13-8 28-5-18 2-27 8 17-2 27 8-15-5-27-7z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/1200px 340px repeat-x fixed,
+  linear-gradient(180deg,#2a0f4a 0%,#7a1f6e 38%,#ff4f86 68%,#ff9a3c 88%,#ffc46b 100%) fixed;}
+html[data-theme=crime] h1,html[data-theme=crime] h2,html[data-theme=crime] h3,html[data-theme=crime] .brand-t,html[data-theme=crime] .top .lg b{
+  font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;
+  -webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+html[data-theme=crime] h1{font-size:40px}
+html[data-theme=crime] .num,html[data-theme=crime] .stat b,html[data-theme=crime] .score .pts,html[data-theme=crime] .pl .pr,html[data-theme=crime] .clock .t{font-family:"Anton",Impact,sans-serif;font-weight:400;text-shadow:2px 2px 0 #000}
+html[data-theme=crime] .top .stat b{color:#4cff6e;-webkit-text-stroke:1px #000;paint-order:stroke fill}
+html[data-theme=crime] .card,html[data-theme=crime] .hero,html[data-theme=crime] .slot,html[data-theme=crime] .mrow,html[data-theme=crime] .pickc,html[data-theme=crime] .game{
+  background:rgba(0,0,0,.68);border:0;border-left:4px solid #ff4f86;backdrop-filter:blur(3px)}
+html[data-theme=crime] .hero{border-left-color:#ffd400}
+html[data-theme=crime] .hero::after{display:none}
+html[data-theme=crime] .hero .eyebrow{color:#ffd400}
+html[data-theme=crime] .pl{border-radius:0}
+html[data-theme=crime] .pl:hover,html[data-theme=crime] .pl.sel,html[data-theme=crime] .slot.pick{background:#ffd400;color:#000;border-color:#ffd400}
+html[data-theme=crime] .pl:hover .sub,html[data-theme=crime] .pl.sel .sub,html[data-theme=crime] .pl:hover .pr,html[data-theme=crime] .pl.sel .pr{color:#000;text-shadow:none}
+html[data-theme=crime] .mark{background:#ffd400;color:#000;border-radius:2px;transform:skew(-8deg)}
+html[data-theme=crime] .btn{border-radius:2px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.3)}
+html[data-theme=crime] .btn.go{background:#ffd400;color:#000}
+html[data-theme=crime] .btn.cy{background:#4cff6e;color:#000;border-color:#000}
+html[data-theme=crime] .btn.ghost{background:transparent;border-color:transparent}
+html[data-theme=crime] .tabs button{text-transform:uppercase;letter-spacing:.06em;border-radius:2px}
+html[data-theme=crime] .tabs button.on{background:#ffd400;color:#000;box-shadow:none}
+html[data-theme=crime] .chip{border-radius:2px;background:rgba(0,0,0,.6)}
+html[data-theme=crime] .chip.on{background:#4cff6e;color:#000;border-color:#000}
+html[data-theme=crime] .capbar{border-radius:0;background:rgba(0,0,0,.6)}
+html[data-theme=crime] .capbar .u{background:#4cff6e}
+html[data-theme=crime] .seg button.on{background:#ffd400;color:#000}
+html[data-theme=crime] .msg.ag{background:#111;border-radius:16px;border:2px solid #4cff6e}
+html[data-theme=crime] .msg.ag::before{content:"\260E  INCOMING";display:block;font:800 10px/1.6 var(--body);letter-spacing:.14em;color:#4cff6e}
+html[data-theme=crime] .toast{background:rgba(0,0,0,.85);border:0;border-left:4px solid #4cff6e;border-radius:2px}
+
+/* ================= BLOCK WORLD (voxel sandbox) ================= */
+html[data-theme=block]{
+  --bg:#3b3b3b;--s1:#8b8b8b;--s2:#8b8b8b;--s3:#6f6f6f;--line:#000;--line2:#000;
+  --ink:#fff;--mute:#e2e2e2;--dim:#c8c8c8;--row:rgba(0,0,0,.25);--field:#000;--topbg:#0d1430;
+  --volt:#80ff20;--volt2:#5fd000;--cyan:#5ee7ff;--red:#ff5555;--gold:#ffff55;
+  --r:0;--r2:0;--disp:"Silkscreen","VT323",monospace;--body:"VT323",ui-monospace,monospace;
+}
+html[data-theme=block] body{font-size:19px;line-height:1.2;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23595959'/%3E%3Cg fill='%23494949'%3E%3Crect x='1' y='2' width='3' height='2'/%3E%3Crect x='9' y='1' width='2' height='3'/%3E%3Crect x='5' y='7' width='4' height='2'/%3E%3Crect x='12' y='9' width='3' height='2'/%3E%3Crect x='2' y='12' width='2' height='3'/%3E%3Crect x='8' y='13' width='3' height='2'/%3E%3C/g%3E%3Cg fill='%236a6a6a'%3E%3Crect x='6' y='3' width='2' height='1'/%3E%3Crect x='13' y='4' width='2' height='2'/%3E%3Crect x='0' y='8' width='2' height='1'/%3E%3Crect x='10' y='6' width='1' height='2'/%3E%3Crect x='5' y='11' width='2' height='1'/%3E%3Crect x='13' y='14' width='2' height='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px,#595959;image-rendering:pixelated}
+html[data-theme=block] h1,html[data-theme=block] h2,html[data-theme=block] h3,html[data-theme=block] .brand-t,html[data-theme=block] .top .lg b{font-family:"Silkscreen",monospace;font-weight:700;text-shadow:3px 3px 0 #3f3f3f;letter-spacing:.02em}
+html[data-theme=block] h1{font-size:28px}html[data-theme=block] h2{font-size:21px}html[data-theme=block] h3{font-size:16px}
+html[data-theme=block] .num,html[data-theme=block] .stat b,html[data-theme=block] .score .pts,html[data-theme=block] .pl .pr,html[data-theme=block] .clock .t,html[data-theme=block] .lu .p,html[data-theme=block] .slot .p{font-family:"VT323",monospace;text-shadow:2px 2px 0 #3f3f3f}
+html[data-theme=block] .stat b{font-size:30px}html[data-theme=block] .pl .pr,html[data-theme=block] .lu .p,html[data-theme=block] .slot .p{font-size:26px;color:#ffff55}
+html[data-theme=block] .small{font-size:16px}html[data-theme=block] .tiny{font-size:14px}html[data-theme=block] .up{font-size:14px}
+html[data-theme=block] p,html[data-theme=block] .nm,html[data-theme=block] b,html[data-theme=block] span{text-shadow:1px 1px 0 rgba(0,0,0,.55)}
+html[data-theme=block] .card,html[data-theme=block] .hero,html[data-theme=block] .mrow,html[data-theme=block] .pickc,html[data-theme=block] .game{
+  background:#8b8b8b;border:2px solid #000;box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555}
+html[data-theme=block] .hero::after{display:none}
+html[data-theme=block] .list,html[data-theme=block] .tw,html[data-theme=block] .talk{background:#373737;box-shadow:inset 2px 2px 0 #1f1f1f,inset -2px -2px 0 #6f6f6f;padding:6px}
+html[data-theme=block] .slot{background:#8b8b8b;border:2px solid #000;box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555}
+html[data-theme=block] .slot .lab{display:grid;place-items:center;width:44px;height:44px;background:#555;box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #9d9d9d;color:#fff}
+html[data-theme=block] .slot.pick,html[data-theme=block] .pl.sel{outline:3px solid #fff;outline-offset:-1px}
+html[data-theme=block] .pl:hover{background:rgba(255,255,255,.12)}
+html[data-theme=block] .top{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' shape-rendering='crispEdges'%3E%3Cg fill='%23fff'%3E%3Crect x='8' y='10' width='2' height='2'/%3E%3Crect x='44' y='22' width='2' height='2'/%3E%3Crect x='78' y='6' width='2' height='2'/%3E%3Crect x='104' y='30' width='2' height='2'/%3E%3Crect x='26' y='40' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 120px,#0d1430;
+  border-bottom:0;box-shadow:inset 0 -6px 0 #5aa61f,inset 0 -14px 0 #8a5a2b,inset 0 -16px 0 #000;padding-bottom:26px}
+html[data-theme=block] .mark{background:#e8e8d0;border-radius:0;color:transparent;box-shadow:inset -4px -4px 0 #b8b8a0}
+html[data-theme=block] .btn{border-radius:0;border:2px solid #000;background:#8b8b8b;color:#fff;font-family:"VT323",monospace;font-size:20px;text-shadow:2px 2px 0 #3f3f3f;
+  box-shadow:inset 2px 2px 0 #c6c6c6,inset -2px -3px 0 #555}
+html[data-theme=block] .btn:hover{background:#7d8ec7;box-shadow:inset 2px 2px 0 #b3c2f0,inset -2px -3px 0 #4a5a99}
+html[data-theme=block] .btn.go{background:#3c8527;box-shadow:inset 2px 2px 0 #6fc24f,inset -2px -3px 0 #1f4d14}
+html[data-theme=block] .btn.bad{background:#a33;box-shadow:inset 2px 2px 0 #d66,inset -2px -3px 0 #611}
+html[data-theme=block] .btn.cy{background:#2a8a8a;box-shadow:inset 2px 2px 0 #5cc,inset -2px -3px 0 #145}
+html[data-theme=block] .btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+html[data-theme=block] .btn:active{transform:none}
+html[data-theme=block] .tabs{background:rgba(0,0,0,.75);border-bottom:0;gap:0;justify-content:center}
+html[data-theme=block] .tabs button{font-family:"VT323",monospace;font-size:19px;border-radius:0;background:#8b8b8b;color:#fff;border:2px solid #373737;
+  box-shadow:inset 2px 2px 0 #c6c6c6,inset -2px -2px 0 #555;margin:0 -1px;text-shadow:2px 2px 0 #3f3f3f}
+html[data-theme=block] .tabs button.on{outline:3px solid #fff;outline-offset:-2px;z-index:1;background:#9d9d9d;box-shadow:inset 2px 2px 0 #d6d6d6,inset -2px -2px 0 #5e5e5e}
+@media (max-width:760px){html[data-theme=block] .tabs button{font-size:15px;padding:4px 2px}html[data-theme=block] .tabs button.on{box-shadow:inset 2px 2px 0 #d6d6d6,inset -2px -2px 0 #5e5e5e}}
+html[data-theme=block] .chip{border-radius:0;background:#373737;border:2px solid #000;color:#fff;font-size:15px}
+html[data-theme=block] .chip.on{color:#80ff20}
+html[data-theme=block] .capbar{border-radius:0;height:12px;border:2px solid #000;background:#1f1f1f}
+html[data-theme=block] .capbar .u{background:repeating-linear-gradient(90deg,#80ff20 0 14px,#3c8527 14px 16px)}
+html[data-theme=block] .seg{border-radius:0;background:#373737;border:2px solid #000}
+html[data-theme=block] .seg button{border-radius:0;color:#ddd;font-size:18px}
+html[data-theme=block] .seg button.on{background:#8b8b8b;color:#fff;box-shadow:inset 2px 2px 0 #c6c6c6,inset -2px -2px 0 #555}
+html[data-theme=block] input,html[data-theme=block] select,html[data-theme=block] textarea{border-radius:0;border:2px solid #a0a0a0;background:#000;font-size:20px}
+html[data-theme=block] input:focus,html[data-theme=block] select:focus{border-color:#fff;box-shadow:none}
+html[data-theme=block] .pos{border-radius:0;border:2px solid #000;font-family:"Silkscreen",monospace;font-size:10px;color:#fff!important}
+html[data-theme=block] .pos.QB{background:#a33}html[data-theme=block] .pos.RB{background:#3c8527}html[data-theme=block] .pos.WR{background:#2f5bb7}
+html[data-theme=block] .pos.TE{background:#b7791f}html[data-theme=block] .pos.FLEX{background:#6b3fa0}html[data-theme=block] .pos.SF{background:#1f1f1f;color:#ffff55!important}
+html[data-theme=block] .msg{border-radius:0!important;border:0!important;background:rgba(0,0,0,.55)!important;font-size:19px}
+html[data-theme=block] .msg.ag::before{content:"<Agent> ";color:#ffff55}
+html[data-theme=block] .toast{border-radius:0;background:rgba(0,0,0,.8);border:2px solid #fff;font-size:19px}
+html[data-theme=block] .modal .card{box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555,0 0 0 4px #000}
+
+html[data-theme=block] .pl .sub,html[data-theme=block] .lu .who span,html[data-theme=block] .thm span{font-size:15px}
+html[data-theme=block] .thm b{font-size:17px}
+
+/* ================= theme picker ================= */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thm{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:12px;border:2px solid var(--line2);background:var(--s1);cursor:pointer;color:var(--ink);text-align:left;font:inherit}
+.thm.on{border-color:var(--volt);box-shadow:0 0 0 2px var(--volt)}
+.thm .sw{height:74px;border-radius:8px;position:relative;overflow:hidden;border:2px solid #000}
+.thm b{font-size:14px}.thm span{font-size:11.5px;color:var(--mute)}
+.thm .sw i{position:absolute;font:700 12px/1 "Press Start 2P",monospace;left:8px;bottom:8px;color:#fff;text-shadow:2px 2px 0 #000}
+.sw.t-broadcast{background:radial-gradient(120px 60px at 80% 0,rgba(56,225,255,.4),transparent),linear-gradient(135deg,#0f1822,#121a12)}
+.sw.t-broadcast i{font-family:"Barlow Condensed";font-size:20px;color:#c8ff2e}
+.sw.t-side{background:linear-gradient(#5c94fc 60%,#00a800 60% 68%,#c84c0c 68%)}
+.sw.t-arcade{background:radial-gradient(circle,#ffb8ae 0 2px,transparent 2.5px) 0 0/16px 16px,#000;box-shadow:inset 0 0 0 4px #2121ff}
+.sw.t-arcade i{color:#ffff00}
+.sw.t-crime{background:linear-gradient(180deg,#2a0f4a,#7a1f6e 45%,#ff4f86 75%,#ff9a3c)}
+.sw.t-crime i{font-family:"Anton";font-size:22px;font-weight:400;-webkit-text-stroke:1px #000}
+.sw.t-block{background:linear-gradient(#0d1430 45%,#5aa61f 45% 55%,#8a5a2b 55% 80%,#595959 80%)}
+.sw.t-block i{font-family:"Silkscreen";font-size:13px}
+
+/* pixel themes on phones: readable tab labels (kept last so it wins) */
+@media (max-width:760px){
+  html[data-theme=side] .tabs button,html[data-theme=arcade] .tabs button{font:700 10px/1.1 "Space Mono",monospace;letter-spacing:-.02em;padding:7px 1px;min-width:0}
+  html[data-theme=side] .tabs .ic,html[data-theme=arcade] .tabs .ic{font-size:16px}
+}

@@ -217,7 +217,7 @@ function feedView() {
   const draftOnly = S.feedHideDraft !== false;
   const rows = S.feed.filter(e => !(draftOnly && e.kind === 'sign' && (e.data || {}).how === 'draft')).map(e => [e, eventLine(e)]).filter(x => x[1]);
   return `<section class="card sec"><div class="between"><h3>Activity</h3><label class="check" style="padding:0"><input type="checkbox" id="feedDraft" ${draftOnly ? '' : 'checked'}><span class="small">Show draft picks</span></label></div>
-    ${rows.map(([e, t]) => `<div class="between" style="padding:9px 0;border-bottom:1px solid #161e29;align-items:flex-start;gap:14px"><span class="small" style="line-height:1.5">${t}</span><span class="tiny dim" style="white-space:nowrap">${ago(e.at)}</span></div>`).join('') || '<p class="mute small">Nothing yet.</p>'}
+    ${rows.map(([e, t]) => `<div class="between" style="padding:9px 0;border-bottom:1px solid var(--row);align-items:flex-start;gap:14px"><span class="small" style="line-height:1.5">${t}</span><span class="tiny dim" style="white-space:nowrap">${ago(e.at)}</span></div>`).join('') || '<p class="mute small">Nothing yet.</p>'}
     ${S.feed.length >= 60 && !S.feedEnd ? '<button class="btn ghost sm" data-act="moreFeed">Load more</button>' : ''}</section>`;
 }
 function ago(t) { const s = (nowS() - new Date(t)) / 1000; return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : s < 604800 ? Math.floor(s / 86400) + 'd' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); }

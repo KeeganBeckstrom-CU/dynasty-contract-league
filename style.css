@@ -6,6 +6,7 @@
   --r:18px;--r2:12px;
   --disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --row:#161e29;--field:#0a0e14;--topbg:rgba(6,8,12,.82);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -48,11 +49,11 @@ p{margin:0}
 .btn.ghost:hover{color:var(--ink);background:var(--s2)}
 .btn.sm{min-height:32px;padding:0 11px;font-size:13px;border-radius:10px}
 .btn.wide{width:100%}
-input,select,textarea{background:#0a0e14;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;width:100%;outline:none;min-height:44px}
+input,select,textarea{background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;width:100%;outline:none;min-height:44px}
 input:focus,select:focus,textarea:focus{border-color:var(--volt2);box-shadow:0 0 0 3px rgba(200,255,46,.12)}
 label.f{display:flex;flex-direction:column;gap:6px}
 label.f>span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600}
-.seg{display:flex;background:#0a0e14;border:1px solid var(--line2);border-radius:12px;padding:3px;gap:3px;overflow-x:auto}
+.seg{display:flex;background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:3px;gap:3px;overflow-x:auto}
 .seg button{flex:1;border:0;background:transparent;color:var(--mute);border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:600;white-space:nowrap}
 .seg button.on{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--s3);border:1px solid var(--line2);font-size:12px;font-weight:600;color:var(--mute)}
@@ -63,14 +64,14 @@ label.f>span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:
 
 /* app frame */
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));
-  background:rgba(6,8,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  background:var(--topbg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:var(--disp);font-weight:800;font-size:21px;letter-spacing:.03em;text-transform:uppercase}
 .mark{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 210deg,var(--volt),var(--cyan),var(--volt));display:grid;place-items:center;color:#06080c;font-size:15px;font-weight:900}
 .top .lg{display:flex;flex-direction:column;min-width:0}
 .top .lg b{font-family:var(--disp);font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .lg span{font-size:11.5px;color:var(--mute)}
 main{max-width:1180px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
-.tabs{display:flex;gap:4px;padding:8px 12px;position:sticky;top:61px;z-index:25;background:rgba(6,8,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs{display:flex;gap:4px;padding:8px 12px;position:sticky;top:61px;z-index:25;background:var(--topbg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:transparent;color:var(--mute);padding:9px 14px;border-radius:10px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;gap:7px;align-items:center}
 .tabs button.on{color:var(--ink);background:var(--s2);box-shadow:inset 0 -2px 0 var(--volt)}
 .tabs .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -98,7 +99,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-
 .stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
 
 /* cap bar */
-.capbar{height:10px;border-radius:99px;background:#0a0e14;border:1px solid var(--line);overflow:hidden;display:flex}
+.capbar{height:10px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden;display:flex}
 .capbar i{display:block;height:100%}
 .capbar .u{background:linear-gradient(90deg,var(--volt2),var(--volt))}
 .capbar .d{background:var(--red)}
@@ -122,7 +123,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-
 
 table.t{width:100%;border-collapse:collapse}
 table.t th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line)}
-table.t td{padding:10px 8px;border-bottom:1px solid #161e29;vertical-align:middle}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--row);vertical-align:middle}
 table.t tr.me td{background:rgba(200,255,46,.05)}
 table.t td.r,table.t th.r{text-align:right}
 .tw{overflow-x:auto;margin:0 -4px}
@@ -135,9 +136,9 @@ table.t td.r,table.t th.r{text-align:right}
 .score .win{color:var(--volt)}
 .score .vs{font-family:var(--disp);color:var(--dim);font-size:20px}
 .lu{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch}
-.lu .cell{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #161e29;min-width:0}
+.lu .cell{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid var(--row);min-width:0}
 .lu .cell.r{flex-direction:row-reverse;text-align:right}
-.lu .mid{display:grid;place-items:center;border-bottom:1px solid #161e29}
+.lu .mid{display:grid;place-items:center;border-bottom:1px solid var(--row)}
 .lu .p{font-family:var(--disp);font-size:20px;font-weight:700;min-width:44px;text-align:right}
 .lu .cell.r .p{text-align:left}
 .lu .who{min-width:0}
@@ -156,7 +157,7 @@ table.t td.r,table.t th.r{text-align:right}
 
 /* negotiation */
 .lens{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.lens button{display:flex;flex-direction:column;gap:2px;padding:9px 4px;border-radius:12px;border:1px solid var(--line2);background:#0a0e14;cursor:pointer;color:var(--mute)}
+.lens button{display:flex;flex-direction:column;gap:2px;padding:9px 4px;border-radius:12px;border:1px solid var(--line2);background:var(--field);cursor:pointer;color:var(--mute)}
 .lens button b{font-family:var(--disp);font-size:20px;color:var(--ink)}
 .lens button.on{border-color:var(--volt);background:rgba(200,255,46,.07);color:var(--volt)}
 .money{position:relative}

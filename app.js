@@ -191,7 +191,7 @@ function render() {
 }
 function topBar() {
   const l = L();
-  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${PHASE[l.phase]} · ${l.season}${l.phase === 'season' ? ' · Week ' + l.week : ''}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
+  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${l.phase === 'season' ? 'Week ' + l.week + ' · ' + l.season : PHASE[l.phase] + ' · ' + l.season}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
   return `<header class="top"><div class="brand" data-act="home"><span class="mark">◆</span></div>${left}<span class="grow"></span>
     ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capView(me()))}</b></div>` : ''}
     <button class="btn ghost sm" data-themes title="Change the look" aria-label="Change the look">🎨</button>
@@ -241,6 +241,7 @@ function homeView() {
   return `<div class="stack">
     <section class="hero stack"><span class="up eyebrow">Your leagues</span><h1>Welcome back${sess.user.user_metadata && sess.user.user_metadata.name ? ', ' + esc(sess.user.user_metadata.name) : ''}.</h1>
       <div class="stack" style="gap:8px">${cards || '<p class="mute">You are not in a league yet. Start one or join with a code from a friend.</p>'}</div></section>
+    ${S.leagues.length ? '<details class="more"><summary class="btn wide">Start, join or take over another league</summary><div class="stack" style="margin-top:14px">' : ''}
     <div class="grid g2">
       <section class="card stack"><h2>Start a league</h2>
         <form id="createForm" class="stack">
@@ -263,7 +264,8 @@ function homeView() {
     </div>
     <section class="card stack"><h2>Take over a team</h2><p class="small mute">Your commissioner can give you a team code to take over an existing team, its roster and its contracts.</p>
       <form id="claimForm" class="row"><input name="code" required maxlength="8" placeholder="TEAM CODE" style="flex:1;min-width:160px;text-transform:uppercase;letter-spacing:.15em;font-weight:700">
-      <input name="team" maxlength="40" placeholder="New team name (optional)" style="flex:1;min-width:160px"><button class="btn go" ${S.busy ? 'disabled' : ''}>Take over</button></form></section></div>`;
+      <input name="team" maxlength="40" placeholder="New team name (optional)" style="flex:1;min-width:160px"><button class="btn go" ${S.busy ? 'disabled' : ''}>Take over</button></form></section>
+    ${S.leagues.length ? '</div></details>' : ''}</div>`;
 }
 
 /* ---------- league ---------- */
@@ -303,7 +305,7 @@ function matchupTab() {
     const ap = home ? myM.home_pts : myM.away_pts, bp = home ? myM.away_pts : myM.home_pts;
     const la = (wv.lineups || {})[a] || [], lb = (wv.lineups || {})[b] || [];
     const row = (x, r) => { if (!x || !x.player_id) return `<div class="cell ${r ? 'r' : ''}"><span class="dim">Empty</span></div>`; const p = S.P.get(x.player_id) || {};
-      return `<div class="cell ${r ? 'r' : ''}">${logo(p.nfl_team, 'sm')}<div class="who grow"><b>${esc(p.name)} ${injTag(p)}</b><span>${esc(gameLine(p.nfl_team))}</span></div><span class="p">${x.pts == null ? (x.locked ? '0.0' : '–') : f1(x.pts)}</span></div>`; };
+      return `<div class="cell tap ${r ? 'r' : ''}" data-card="${x.player_id}">${logo(p.nfl_team, 'sm')}<div class="who grow"><b>${esc(p.name)} ${injTag(p)}</b><span>${esc(gameLine(p.nfl_team))}</span></div><span class="p">${x.pts == null ? (x.locked ? '0.0' : '–') : f1(x.pts)}</span></div>`; };
     head = `<section class="card hl stack">
       <div class="between"><span class="up" style="color:var(--volt)">${kindLabel(myM.kind) || 'Your matchup'}</span>${wv.final ? '<span class="chip">Final</span>' : (wv.games || []).some(g => g.state === 'in') ? '<span class="chip live">Live</span>' : ''}</div>
       <div class="score"><div class="side"><span class="mute small">${esc(mem(a).team)}</span><span class="pts ${ap > bp && wv.final ? 'win' : ''}">${f1(ap)}</span></div><span class="vs">vs</span>
@@ -325,7 +327,8 @@ function lineupTab() {
   const cur = S.ed || myLineupFromWV(); const pts = S.wv.mystats || {};
   const inLineup = new Set(Object.values(cur).filter(Boolean));
   const slots = SLOTS.map(s => { const pid = cur[s]; const p = pid && S.P.get(pid); const lk = pid && locked(pid);
-    return `<button class="slot ${S.pickSlot === s ? 'pick' : ''} ${lk ? 'lock' : ''}" data-slot="${s}" ${lk ? 'data-locked="1"' : ''}>
+    const warn = p && !lk && S.wv && (((S.wv.games || []).length && !gameOf(p.nfl_team)) || ['Out','Injured Reserve','Doubtful','Suspended'].includes(p.injury));
+    return `<button class="slot ${S.pickSlot === s ? 'pick' : ''} ${lk ? 'lock' : ''} ${warn ? 'warn' : ''}" data-slot="${s}" ${lk ? 'data-locked="1"' : ''}>
       <span class="lab">${SLOT_LABEL[s]}</span>
       ${p ? `<span class="row" style="gap:10px;min-width:0;flex-wrap:nowrap">${logo(p.nfl_team)}<span class="grow" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${injTag(p)}</b><span class="small mute">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}${lk ? ' · 🔒' : ''}</span></span></span>` : '<span class="dim">Empty — tap to fill</span>'}
       <span class="p">${pid && pts[pid] != null ? f1(pts[pid]) : ''}</span></button>`; }).join('');
@@ -343,7 +346,7 @@ function lineupTab() {
   return `<div class="stack"><div class="between">${weekPicker()}<div class="row">${S.ed ? '<button class="btn ghost sm" data-act="resetLineup">Undo</button>' : ''}<button class="btn go" data-act="saveLineup" ${S.ed && !S.busy ? '' : 'disabled'}>Save lineup</button></div></div>
     ${!S.wv.saved && !S.ed ? `<div class="banner small row" style="justify-content:space-between"><span>No lineup saved for week ${S.week} yet. Empty spots score 0.</span>${S.week > L().start_week ? '<button class="btn sm" data-act="copyLast">Use last week\u2019s lineup</button>' : ''}</div>` : ''}
     <div class="grid gside"><section class="sec"><div class="between"><h3>Starters</h3><span class="num" style="font-size:22px">${f1(total)} pts</span></div>${slots}</section>
-    <div class="stack">${pickList}<section class="card sec"><h3>Bench</h3>${bench.map(p => `<div class="pl" style="cursor:default">${logo(p.nfl_team, 'sm')}<span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}</span></span><span class="num" style="font-size:18px">${pts[p.id] != null ? f1(pts[p.id]) : ''}</span></div>`).join('') || '<p class="mute">Nobody on the bench.</p>'}</section></div></div></div>`;
+    <div class="stack">${pickList}<section class="card sec"><h3>Bench</h3>${bench.map(p => `<div class="pl" data-card="${p.id}" role="button">${logo(p.nfl_team, 'sm')}<span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}</span></span><span class="num" style="font-size:18px">${pts[p.id] != null ? f1(pts[p.id]) : ''}</span></div>`).join('') || '<p class="mute">Nobody on the bench.</p>'}</section></div></div></div>`;
 }
 
 function filtered(freeOnly) {
@@ -369,8 +372,9 @@ function dealPanel(p) {
   const l = L(); const c = owner(p.id); const t = S.talks.get(p.id) || { used: 0, low: 0, walked: false, mark: 1, hist: [] };
   const [c1, c2, tn] = TEAMS[p.nfl_team] || ['#333', '#555', p.nfl_team];
   const head = `<div class="pcard"><div class="stripe" style="background:linear-gradient(90deg,${c1} 0 70%,${c2} 70%)"></div>${logo(p.nfl_team, 'lg')}
-    <div class="grow"><h2>${esc(p.name)} ${injTag(p)}${rookieTag(p)}</h2><div class="small mute">${posTag(p.pos)} ${esc(tn)}${p.injury ? ' · ' + esc(p.injury) : ''} · age ${p.age ?? '–'}${p.status === 'RES' ? ' · on IR' : ''}</div>
-    <div class="small mute">${p.games ? f1(p.ppg) + ' PPG in ' + l.season + ' (' + p.games + ' g)' : 'No games this season'} · ${p.ppg_prev ? f1(p.ppg_prev) + ' PPG last year' : 'no stats last year'}</div></div></div>`;
+    <div class="grow" style="min-width:0"><h2>${esc(p.name)} ${injTag(p)}${rookieTag(p)}</h2><div class="small mute">${posTag(p.pos)} ${esc(tn)}${p.injury ? ' · ' + esc(p.injury) : ''} · age ${p.age ?? '–'}${p.status === 'RES' ? ' · on IR' : ''}</div>
+    <div class="small mute">${p.games ? f1(p.ppg) + ' PPG in ' + l.season + ' (' + p.games + ' g)' : 'No games this season'} · ${p.ppg_prev ? f1(p.ppg_prev) + ' PPG last year' : 'no stats last year'}</div>
+    <button class="btn sm" data-card="${p.id}" style="margin-top:8px">Profile & game log</button></div></div>`;
   const extend = c && c.user_id === me() && l.phase === 'fa' && c.years_left === 1 && c.next_years == null;
   if (c && !extend) {
     return `<section class="card stack">${head}<div class="between"><div class="stat"><b>${fm(c.salary)}</b><span>${plural(c.years_left, 'year')} left</span></div><div style="text-align:right"><span class="up mute">Team</span><div><b>${esc(mem(c.user_id).team)}</b></div></div></div>
@@ -411,7 +415,7 @@ function baseDraftTab() {
   const on = picks.find(k => !k.player_id); const mineOn = on && on.user_id === me();
   const made = picks.filter(k => k.player_id);
   const recent = made.slice(-14).reverse().map(k => { const p = S.P.get(k.player_id) || {}; const c = owner(k.player_id) || {};
-    return `<div class="pickc ${k.user_id === me() ? 'me' : ''}"><span class="tiny mute">R${k.round} · #${k.pick_no} · ${esc(mem(k.user_id).team)}</span><b style="font-size:13.5px">${esc(p.name)}</b><span class="small">${posTag(p.pos)} <span class="num" style="color:var(--gold)">${fm(c.salary)}</span> × ${c.years_left || ''}</span></div>`; }).join('');
+    return `<div class="pickc tap ${k.user_id === me() ? 'me' : ''}" data-card="${k.player_id}"><span class="tiny mute">R${k.round} · #${k.pick_no} · ${esc(mem(k.user_id).team)}</span><b style="font-size:13.5px">${esc(p.name)}</b><span class="small">${posTag(p.pos)} <span class="num" style="color:var(--gold)">${fm(c.salary)}</span> × ${c.years_left || ''}</span></div>`; }).join('');
   const next = picks.filter(k => !k.player_id).slice(1, 9).map(k => `<div class="pickc next ${k.user_id === me() ? 'me' : ''}"><span class="tiny mute">R${k.round} · #${k.pick_no}</span><b style="font-size:13.5px">${esc(mem(k.user_id).team)}</b></div>`).join('');
   const myAuto = (members().find(m => m.user_id === me()) || {}).autodraft;
   const used = capUsed(me()); const spots = l.roster_size - mine().length;

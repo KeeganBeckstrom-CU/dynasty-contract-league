@@ -75,7 +75,7 @@ function rookieDraftTab() {
   const total = rp.length; const on = l.rookie_status === 'draft' ? rp.find(r => !r.player_id && !r.skipped) : null; const mineOn = on && on.owner === me();
   const sal = k => Math.max(l.min_salary, Math.round(l.cap * (25 - 24 * (k - 1) / Math.max(1, total - 1)) / 1000));
   const board = rp.map(r => { const p = r.player_id && S.P.get(r.player_id);
-    return `<div class="pickc ${r.owner === me() ? 'me' : ''} ${!r.player_id && !r.skipped ? 'next' : ''}"><span class="tiny mute">R${r.round} · #${r.pick_no} · ${fm(sal(r.pick_no))} × ${r.round === 1 ? 4 : 3}</span><b style="font-size:13.5px">${p ? esc(p.name) : r.skipped ? '<span class="dim">Skipped</span>' : esc(mem(r.owner).team)}</b>${p ? `<span class="small">${posTag(p.pos)} ${esc(mem(r.owner).team)}</span>` : ''}</div>`; }).join('');
+    return `<div class="pickc ${r.owner === me() ? 'me' : ''} ${!r.player_id && !r.skipped ? 'next' : ''} ${p ? 'tap' : ''}" ${p ? `data-card="${p.id}"` : ''}><span class="tiny mute">R${r.round} · #${r.pick_no} · ${fm(sal(r.pick_no))} × ${r.round === 1 ? 4 : 3}</span><b style="font-size:13.5px">${p ? esc(p.name) : r.skipped ? '<span class="dim">Skipped</span>' : esc(mem(r.owner).team)}</b>${p ? `<span class="small">${posTag(p.pos)} ${esc(mem(r.owner).team)}</span>` : ''}</div>`; }).join('');
   const pool = [...S.P.values()].filter(p => p.experience === 0 && !owner(p.id) && (S.pos === 'All' || p.pos === S.pos) && (!S.q || p.name.toLowerCase().includes(S.q.toLowerCase())))
     .map(p => ({ p, a: null })).sort((a, b) => (S.A.get(b.p.id) || {}).b3 - (S.A.get(a.p.id) || {}).b3 || (b.p.ppg || 0) - (a.p.ppg || 0));
   const myAuto = (members().find(m => m.user_id === me()) || {}).autodraft;
@@ -113,7 +113,7 @@ function tradesTab() {
   const l = L(); const ts = S.snap.trades || []; const T = S.trade; const isC = l.commissioner === me();
   const rpick = id => ((S.snap.rookie_picks || []).find(r => r.id === id));
   const names = (arr, picks, cap) => [
-    ...arr.map(id => { const p = S.P.get(id) || {}; const c = owner(id); return `<div class="small">${posTag(p.pos)} ${esc(p.name)} <span class="mute">${c ? fm(c.next_years ? c.next_salary : c.salary) + ' × ' + (c.next_years || c.years_left) : ''}</span></div>`; }),
+    ...arr.map(id => { const p = S.P.get(id) || {}; const c = owner(id); return `<div class="small tap" data-card="${id}">${posTag(p.pos)} ${esc(p.name)} <span class="mute">${c ? fm(c.next_years ? c.next_salary : c.salary) + ' × ' + (c.next_years || c.years_left) : ''}</span></div>`; }),
     ...(picks || []).map(id => { const r = rpick(id); return `<div class="small">🎟 ${r ? pickLabel(r) : 'Rookie pick'}</div>`; }),
     ...(cap ? [`<div class="small">💵 ${fm(cap)} of cap space</div>`] : [])].join('') || '<div class="small mute">Nothing</div>';
   const card = t => { const out = t.proposer === me(); const involved = out || t.receiver === me();
@@ -156,7 +156,7 @@ function tradesTab() {
 /* ---------- league hub: overview, feed, history, commissioner ---------- */
 function leagueTab() {
   const l = L(); const isC = l.commissioner === me();
-  const segs = [['home','Overview'],['feed','Activity'],['history','History'], ...(isC ? [['commish','Commissioner']] : [])];
+  const segs = [['home','Overview'],['feed','Activity'],['history','History'], ...(isC ? [['commish','Commish']] : [])];
   S.lseg = segs.some(s => s[0] === S.lseg) ? S.lseg : 'home';
   const body = { home: leagueHome, feed: feedView, history: historyView, commish: commishView }[S.lseg]();
   return `<div class="stack">
@@ -174,7 +174,7 @@ function leagueHome() {
   const teams = ms.map(m => { const open = S.teamOpen === m.user_id; const cs = contracts().filter(c => c.user_id === m.user_id).map(c => ({ c, p: S.P.get(c.player_id) || {} })).sort((a, b) => b.c.salary - a.c.salary);
     const tv = cs.reduce((t, { c }) => t + (surplus(c) || 0), 0);
     return `<div class="card flat"><button class="between pl" data-team="${m.user_id}" style="padding:4px 0"><span><b>${esc(m.team)}</b> <span class="small mute">${esc(m.name)}${m.user_id === l.commissioner ? ' · commissioner' : ''}</span></span><span class="small mute">${rosterView(m.user_id)}/${rosterMax()} · ${fm(l.cap - capView(m.user_id))} left · value ${valTag(tv)}</span></button>
-      ${open ? `<div class="stack" style="gap:4px;margin-top:8px">${cs.map(({ c, p }) => `<div class="between small"><span>${posTag(p.pos)} ${esc(p.name)} ${injTag(p)}</span><span class="row" style="flex-wrap:nowrap;gap:12px">${valTag(surplus(c))}<span class="num" style="font-size:16px">${fm(c.next_years ? c.next_salary : c.salary)} × ${c.next_years || c.years_left}</span></span></div>`).join('') || '<p class="small mute">No players.</p>'}</div>` : ''}</div>`; }).join('');
+      ${open ? `<div class="stack" style="gap:4px;margin-top:8px">${cs.map(({ c, p }) => `<div class="between small tap" data-card="${p.id}"><span class="ell">${posTag(p.pos)} ${esc(p.name)} ${injTag(p)}</span><span class="row" style="flex-wrap:nowrap;gap:12px">${valTag(surplus(c))}<span class="num" style="font-size:16px">${fm(c.next_years ? c.next_salary : c.salary)} × ${c.next_years || c.years_left}</span></span></div>`).join('') || '<p class="small mute">No players.</p>'}</div>` : ''}</div>`; }).join('');
   return `<div class="grid g2"><div class="stack">${stand}<section class="sec"><div class="between"><h3>Teams</h3><button class="btn ghost sm" data-act="rename">Rename my team</button></div>${teams}</section></div>
     <div class="stack">${alertsCard()}<section class="card sec"><h3>Rules</h3><ul class="small mute" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
       <li>${fm(l.cap)} hard cap and ${l.roster_size} roster spots (${l.roster_size + l.rookie_rounds} in the offseason).</li>
@@ -379,4 +379,4 @@ document.addEventListener('click', async e => {
   await act(async () => { const r = await rpc('release_player', { p_league: S.lid, p_player: pid, p_free: how === 'free' }); await loadSnap(); return p.name + ' released' + (r.dead ? ` (${fm(r.dead)} dead money × ${r.years})` : ' with no dead money') + '.'; }, r => r);
 }, true);
 
-boot();
+// boot() runs at the end of ux.js

@@ -136,7 +136,9 @@ async function loadSnap() {
 }
 async function loadTalks() {
   const l = L(); if (!l) return;
-  const rows = await rpc('my_talks', { p_league: S.lid });
+  let rows;
+  try { rows = await rpc('my_talks', { p_league: S.lid }); }
+  catch (e) { rows = await get(`negotiations?select=*&league_id=eq.${S.lid}&user_id=eq.${me()}&season=eq.${l.season}&phase=eq.${l.phase}`); }
   S.talks = new Map(rows.map(r => [r.player_id, r]));
 }
 async function loadWeek() {

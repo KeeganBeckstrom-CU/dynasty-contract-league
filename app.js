@@ -43,7 +43,9 @@ async function http(path, { method = 'GET', body, auth = true } = {}, retry = tr
   }
   return j;
 }
-const rpc = (fn, args) => http('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} });
+const rpcRaw = (fn, args) => http('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} });
+// mock leagues route actions through mock_call (see ux.js)
+const rpc = (fn, args) => (typeof window.rpcHook === 'function' ? window.rpcHook(fn, args) : rpcRaw(fn, args));
 const get = path => http('/rest/v1/' + path);
 async function refresh() {
   if (!sess || !sess.refresh_token) return false;
@@ -53,7 +55,9 @@ async function refresh() {
     saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user: j.user }); return true;
   } catch (e) { return false; }
 }
-const me = () => sess && sess.user && sess.user.id;
+const realMe = () => sess && sess.user && sess.user.id;
+// in a mock league the commissioner can act as any team
+const me = () => (typeof S !== 'undefined' && S.actAs && S.lid && S.actLid === S.lid) ? S.actAs : realMe();
 
 /* ---------- state ---------- */
 const S = {
@@ -120,7 +124,7 @@ async function loadPlayers() {
   await fetchPlayers();
 }
 async function loadLeagues() {
-  const rows = await get('league_members?select=team_name,leagues(id,name,season,phase,join_code,team_count,champion)&user_id=eq.' + me());
+  const rows = await get('league_members?select=team_name,leagues(id,name,season,phase,join_code,team_count,champion,is_mock)&user_id=eq.' + realMe());
   S.leagues = rows.filter(r => r.leagues).map(r => ({ team: r.team_name, ...r.leagues }));
 }
 async function loadSnap() {
@@ -132,7 +136,7 @@ async function loadSnap() {
 }
 async function loadTalks() {
   const l = L(); if (!l) return;
-  const rows = await get(`negotiations?select=*&league_id=eq.${S.lid}&user_id=eq.${me()}&season=eq.${l.season}&phase=eq.${l.phase}`);
+  const rows = await rpc('my_talks', { p_league: S.lid });
   S.talks = new Map(rows.map(r => [r.player_id, r]));
 }
 async function loadWeek() {
@@ -237,7 +241,7 @@ function homeView() {
   const cards = S.leagues.map(l => `<button class="card pl" data-league="${l.id}" style="padding:16px">
       <span class="mark">◆</span><span class="grow"><span class="nm" style="font-size:17px">${esc(l.name)}</span>
       <span class="sub">${esc(l.team)} · ${PHASE[l.phase]} · ${l.season}</span></span>
-      ${l.phase === 'setup' ? `<span class="chip">Code ${esc(l.join_code)}</span>` : `<span class="chip on">${PHASE[l.phase]}</span>`}</button>`).join('');
+      ${l.is_mock ? '<span class="chip mockchip">Mock</span>' : ''}${l.phase === 'setup' ? `<span class="chip">Code ${esc(l.join_code)}</span>` : `<span class="chip on">${PHASE[l.phase]}</span>`}</button>`).join('');
   return `<div class="stack">
     <section class="hero stack"><span class="up eyebrow">Your leagues</span><h1>Welcome back${sess.user.user_metadata && sess.user.user_metadata.name ? ', ' + esc(sess.user.user_metadata.name) : ''}.</h1>
       <div class="stack" style="gap:8px">${cards || '<p class="mute">You are not in a league yet. Start one or join with a code from a friend.</p>'}</div></section>

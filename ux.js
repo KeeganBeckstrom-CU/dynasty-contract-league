@@ -242,5 +242,98 @@ document.addEventListener('change', e => {
 const _render = render;
 render = function (...a) { _render(...a); if (document.getElementById('pcard')) refreshCard(); };
 
+/* ===================== mock leagues: act as any team =====================
+   In a mock league the commissioner picks a team in the bar under the top bar,
+   and every action runs as that team on the server (mock_call). */
+const ASME = new Set(['create_league','join_league','claim_team','vapid_public','save_push_sub','delete_push_sub','create_mock_league','delete_mock_league',
+  'advance_phase','start_draft','league_settings','start_rookie_draft','player_card','mock_call']);
+const isMock = () => { const l = L(); return !!(l && l.is_mock && l.commissioner === realMe()); };
+window.rpcHook = (fn, args) => {
+  const acting = S.actAs && S.actLid === S.lid && S.actAs !== realMe();
+  if (!acting || ASME.has(fn) || fn.startsWith('commish_') || !isMock()) return rpcRaw(fn, args);
+  if (args && args.p_league && args.p_league !== S.lid) return rpcRaw(fn, args);
+  return rpcRaw('mock_call', { p_league: S.lid, p_as: S.actAs, p_fn: fn, p_args: args || {} });
+};
+async function actAs(uid, quiet) {
+  if (!uid || uid === me()) return;
+  S.actAs = uid === realMe() ? null : uid; S.actLid = S.lid;
+  S.rteam = null; S.sel = null; S.trade = null; S.ed = null; S.pickSlot = null; S.amt = null; S.cards = new Map();
+  try { await Promise.all([loadTalks(), loadWeek()]); } catch (e) {}
+  render(); if (!quiet) toast('Now managing ' + mem(uid).team + '.');
+}
+function onClock() {
+  const l = L(); if (!l) return null;
+  if (l.phase === 'draft') { const k = (S.snap.picks || []).find(x => !x.player_id); return k ? k.user_id : null; }
+  if (l.rookie_status === 'draft') { const r = (S.snap.rookie_picks || []).filter(x => x.season === l.season + 1 && x.pick_no && !x.player_id && !x.skipped).sort((a, b) => a.pick_no - b.pick_no)[0]; return r ? r.owner : null; }
+  return null;
+}
+S.follow = true;
+function mockBar() {
+  const l = L(); const ms = members(); const cur = me(); const idx = ms.findIndex(m => m.user_id === cur);
+  const clock = onClock();
+  return `<div class="mockbar"><span class="mockchip chip">Mock</span>
+    <button class="btn ghost sm" data-actstep="-1" aria-label="Previous team">‹</button>
+    <select id="actas" aria-label="Team you are managing">${ms.map(m => `<option value="${m.user_id}" ${m.user_id === cur ? 'selected' : ''}>${m.user_id === realMe() ? '★ ' : ''}${esc(m.team)}${m.user_id === clock ? ' · on the clock' : ''}</option>`).join('')}</select>
+    <button class="btn ghost sm" data-actstep="1" aria-label="Next team">›</button>
+    <button class="btn ghost sm" data-mockdel title="Delete this mock league" aria-label="Delete this mock league">🗑</button>
+    ${clock ? `<label class="small follow" style="flex-basis:100%"><input type="checkbox" id="follow" ${S.follow ? 'checked' : ''}> Follow the draft clock</label>` : ''}
+</div>`;
+}
+// keep the right team when following the draft clock
+const _loadSnap = loadSnap;
+loadSnap = async function (...a) {
+  const r = await _loadSnap(...a);
+  if (isMock() && S.follow) { const c = onClock(); if (c && c !== me()) { S.actAs = c === realMe() ? null : c; S.actLid = S.lid; S.sel = null; S.amt = null; } }
+  return r;
+};
+document.addEventListener('change', async e => {
+  if (e.target.id === 'actas') { e.stopImmediatePropagation(); S.follow = false; await actAs(e.target.value); }
+  if (e.target.id === 'follow') { e.stopImmediatePropagation(); S.follow = e.target.checked; if (S.follow) { const c = onClock(); if (c) await actAs(c, true); } render(); }
+}, true);
+document.addEventListener('click', async e => {
+  const st = e.target.closest('[data-actstep]');
+  if (st) { e.stopImmediatePropagation(); const ms = members(); const i = ms.findIndex(m => m.user_id === me()); S.follow = false; await actAs(ms[(i + Number(st.dataset.actstep) + ms.length) % ms.length].user_id); return; }
+  if (e.target.closest('[data-mockdel]')) { e.stopImmediatePropagation();
+    if (await ask('Delete ' + L().name + '?', 'This mock league and its bot teams are removed for good.', 'Delete', true))
+      await act(async () => { await rpcRaw('delete_mock_league', { p_league: S.lid }); S.actAs = null; S.lid = null; location.hash = ''; await loadLeagues(); goHome(); }, 'Mock league deleted.');
+    return; }
+}, true);
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'mockForm') return; e.preventDefault(); e.stopImmediatePropagation();
+  const fd = Object.fromEntries(new FormData(e.target));
+  await act(async () => { const l = await rpcRaw('create_mock_league', { p_name: fd.name, p_teams: Number(fd.teams), p_autodraft: fd.mode === 'auto', p_my_team: fd.team || 'Mock Squad' }); await loadLeagues(); location.hash = `#/l/${l.id}/${fd.mode === 'auto' ? 'draft' : 'league'}`; },
+    fd.mode === 'auto' ? 'Mock league made. Every team is on auto-draft; picks fly in about a minute at a time.' : 'Mock league made. Start the draft from the League tab, and you pick for every team.');
+}, true);
+function mockForm() {
+  return `<section class="card stack"><h2>Make a mock league</h2><p class="small mute">A practice league filled with bot teams. You can manage every team: draft, sign, trade, set lineups. Nothing touches your real leagues.</p>
+    <form id="mockForm" class="stack"><input name="name" maxlength="40" placeholder="Mock league name" value="Mock League">
+      <div class="grid g2"><label class="small mute stack" style="gap:4px">Teams<select name="teams">${[8,10,12,14,16].map(n => `<option ${n === 12 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="small mute stack" style="gap:4px">Your team<input name="team" maxlength="40" placeholder="Mock Squad"></label></div>
+      <div class="seg"><label class="radio"><input type="radio" name="mode" value="manual" checked> I'll draft for everyone</label><label class="radio"><input type="radio" name="mode" value="auto"> Auto-draft now</label></div>
+      <button class="btn go">Make mock league</button></form></section>`;
+}
+const _homeView = homeView;
+homeView = function () { const h = _homeView(); return S.leagues ? h.replace('<div class="grid g2">', mockForm() + '<div class="grid g2">') : h; };
+const _render2 = render;
+render = function (...a) {
+  _render2(...a);
+  document.querySelectorAll('.mockbar').forEach(x => x.remove());
+  if (S.lid && S.snap && isMock()) { const top = document.querySelector('.top'); if (top) { top.insertAdjacentHTML('afterend', mockBar()); document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); } }
+};
+
+/* ---------- get new versions onto phones without a manual refresh ---------- */
+const APP_VERSION = (document.querySelector('meta[name=app-version]') || {}).content || '0';
+async function checkVersion() {
+  try {
+    const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
+    if (!v || String(v) === APP_VERSION) return;
+    const busy = document.querySelector('.modal,#pcard') || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName));
+    if (!busy) location.reload();
+    else if (!document.querySelector('.updbar')) document.body.insertAdjacentHTML('beforeend', '<button class="updbar" onclick="location.reload()">New version ready · tap to update</button>');
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+setInterval(checkVersion, 5 * 60 * 1000); setTimeout(checkVersion, 4000);
+
 boot();
 window.addEventListener('hashchange', () => closeCard());

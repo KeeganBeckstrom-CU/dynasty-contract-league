@@ -97,11 +97,11 @@ function agentLine(h) {
 }
 
 /* ---------- loading ---------- */
-const PKEY = 'dcl-players-v1';
+const PKEY = 'dcl-players-v2';
 async function fetchPlayers() {
   const [ps, as] = await Promise.all([
-    get('players?select=id,name,pos,nfl_team,age,jersey,status,ppg,games,ppg_prev,games_prev&limit=2000'),
-    get('player_asks?select=player_id,b1,b2,b3,b4,b5&limit=2000')
+    get('players?select=id,name,pos,nfl_team,age,jersey,status,ppg,games,ppg_prev,games_prev,injury,experience&limit=3000'),
+    get('player_asks?select=player_id,b1,b2,b3,b4,b5&limit=3000')
   ]);
   S.P = new Map(ps.map(p => [p.id, p])); S.A = new Map(as.map(a => [a.player_id, a]));
   try { localStorage.setItem(PKEY, JSON.stringify({ at: Date.now(), ps, as })); } catch (e) {}
@@ -139,11 +139,6 @@ async function loadWeek() {
 }
 
 /* ---------- routing ---------- */
-function tabsFor(l) {
-  const all = [['matchup','Matchup','◉'],['lineup','Lineup','☰'],['draft','Draft','⏱'],['roster','Roster','▤'],['players','Players','⌕'],['trades','Trades','⇄'],['league','League','★']];
-  const on = { setup: ['league','players'], draft: ['draft','roster','players','league'], season: ['matchup','lineup','roster','players','trades','league'], fa: ['roster','players','trades','matchup','league'] }[l.phase];
-  return all.filter(t => on.includes(t[0]));
-}
 function readHash() {
   const m = location.hash.match(/^#\/l\/([0-9a-f-]{36})(?:\/(\w+))?/);
   return m ? { lid: m[1], tab: m[2] } : null;
@@ -195,7 +190,7 @@ function topBar() {
   const l = L();
   const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${PHASE[l.phase]} · ${l.season}${l.phase === 'season' || l.phase === 'fa' ? ' · Week ' + l.week : ''}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
   return `<header class="top"><div class="brand" data-act="home"><span class="mark">◆</span></div>${left}<span class="grow"></span>
-    ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capUsed(me()))}</b></div>` : ''}
+    ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capView(me()))}</b></div>` : ''}
     <button class="btn ghost sm" data-act="${l ? 'home' : 'signout'}">${l ? 'Leagues' : 'Sign out'}</button></header>`;
 }
 function navBar() {
@@ -261,7 +256,10 @@ function homeView() {
           <label class="f"><span>Your team name</span><input name="team" required maxlength="40" placeholder="My Team"></label>
           <button class="btn go" ${S.busy ? 'disabled' : ''}>Join league</button>
         </form></section>
-    </div></div>`;
+    </div>
+    <section class="card stack"><h2>Take over a team</h2><p class="small mute">Your commissioner can give you a team code to take over an existing team, its roster and its contracts.</p>
+      <form id="claimForm" class="row"><input name="code" required maxlength="8" placeholder="TEAM CODE" style="flex:1;min-width:160px;text-transform:uppercase;letter-spacing:.15em;font-weight:700">
+      <input name="team" maxlength="40" placeholder="New team name (optional)" style="flex:1;min-width:160px"><button class="btn go" ${S.busy ? 'disabled' : ''}>Take over</button></form></section></div>`;
 }
 
 /* ---------- league ---------- */
@@ -301,7 +299,7 @@ function matchupTab() {
     const ap = home ? myM.home_pts : myM.away_pts, bp = home ? myM.away_pts : myM.home_pts;
     const la = (wv.lineups || {})[a] || [], lb = (wv.lineups || {})[b] || [];
     const row = (x, r) => { if (!x || !x.player_id) return `<div class="cell ${r ? 'r' : ''}"><span class="dim">Empty</span></div>`; const p = S.P.get(x.player_id) || {};
-      return `<div class="cell ${r ? 'r' : ''}">${logo(p.nfl_team, 'sm')}<div class="who grow"><b>${esc(p.name)}</b><span>${esc(gameLine(p.nfl_team))}</span></div><span class="p">${x.pts == null ? (x.locked ? '0.0' : '–') : f1(x.pts)}</span></div>`; };
+      return `<div class="cell ${r ? 'r' : ''}">${logo(p.nfl_team, 'sm')}<div class="who grow"><b>${esc(p.name)} ${injTag(p)}</b><span>${esc(gameLine(p.nfl_team))}</span></div><span class="p">${x.pts == null ? (x.locked ? '0.0' : '–') : f1(x.pts)}</span></div>`; };
     head = `<section class="card hl stack">
       <div class="between"><span class="up" style="color:var(--volt)">${kindLabel(myM.kind) || 'Your matchup'}</span>${wv.final ? '<span class="chip">Final</span>' : (wv.games || []).some(g => g.state === 'in') ? '<span class="chip live">Live</span>' : ''}</div>
       <div class="score"><div class="side"><span class="mute small">${esc(mem(a).team)}</span><span class="pts ${ap > bp && wv.final ? 'win' : ''}">${f1(ap)}</span></div><span class="vs">vs</span>
@@ -325,7 +323,7 @@ function lineupTab() {
   const slots = SLOTS.map(s => { const pid = cur[s]; const p = pid && S.P.get(pid); const lk = pid && locked(pid);
     return `<button class="slot ${S.pickSlot === s ? 'pick' : ''} ${lk ? 'lock' : ''}" data-slot="${s}" ${lk ? 'data-locked="1"' : ''}>
       <span class="lab">${SLOT_LABEL[s]}</span>
-      ${p ? `<span class="row" style="gap:10px;min-width:0;flex-wrap:nowrap">${logo(p.nfl_team)}<span class="grow" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b><span class="small mute">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}${lk ? ' · 🔒' : ''}</span></span></span>` : '<span class="dim">Empty — tap to fill</span>'}
+      ${p ? `<span class="row" style="gap:10px;min-width:0;flex-wrap:nowrap">${logo(p.nfl_team)}<span class="grow" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${injTag(p)}</b><span class="small mute">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}${lk ? ' · 🔒' : ''}</span></span></span>` : '<span class="dim">Empty — tap to fill</span>'}
       <span class="p">${pid && pts[pid] != null ? f1(pts[pid]) : ''}</span></button>`; }).join('');
   let pickList = '';
   if (S.pickSlot) {
@@ -334,7 +332,7 @@ function lineupTab() {
       .sort((a, b) => (b.ppg || b.ppg_prev || 0) - (a.ppg || a.ppg_prev || 0));
     pickList = `<section class="card stack"><div class="between"><h3>Fill ${SLOT_LABEL[s]}</h3><button class="btn ghost sm" data-act="unslot">Close</button></div>
       ${cur[s] && !locked(cur[s]) ? '<button class="btn sm bad" data-put="">Leave empty</button>' : ''}
-      <div class="list">${cands.map(p => `<button class="pl" data-put="${p.id}">${logo(p.nfl_team)}<span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}${inLineup.has(p.id) ? ' · in lineup (swap)' : ''}${p.status === 'RES' ? ' · IR' : ''}</span></span><span class="pr" style="color:var(--ink)">${f1(p.ppg || p.ppg_prev)}<span class="tiny mute"> ppg</span></span></button>`).join('') || '<p class="empty">No one else can play here.</p>'}</div></section>`;
+      <div class="list">${cands.map(p => `<button class="pl" data-put="${p.id}">${logo(p.nfl_team)}<span class="grow"><span class="nm">${esc(p.name)} ${injTag(p)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}${inLineup.has(p.id) ? ' · in lineup (swap)' : ''}${p.status === 'RES' ? ' · IR' : ''}</span></span><span class="pr" style="color:var(--ink)">${f1(p.ppg || p.ppg_prev)}<span class="tiny mute"> ppg</span></span></button>`).join('') || '<p class="empty">No one else can play here.</p>'}</div></section>`;
   }
   const bench = mine().map(c => S.P.get(c.player_id)).filter(p => p && !inLineup.has(p.id)).sort((a, b) => 'QBRBWRTE'.indexOf(a.pos) - 'QBRBWRTE'.indexOf(b.pos) || (b.ppg || 0) - (a.ppg || 0));
   const total = Object.values(cur).reduce((t, pid) => t + (pid && pts[pid] || 0), 0);
@@ -344,35 +342,6 @@ function lineupTab() {
     <div class="stack">${pickList}<section class="card sec"><h3>Bench</h3>${bench.map(p => `<div class="pl" style="cursor:default">${logo(p.nfl_team, 'sm')}<span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(gameLine(p.nfl_team))}</span></span><span class="num" style="font-size:18px">${pts[p.id] != null ? f1(pts[p.id]) : ''}</span></div>`).join('') || '<p class="mute">Nobody on the bench.</p>'}</section></div></div></div>`;
 }
 
-function rosterTab() {
-  const l = L(); const uid = me(); const used = capUsed(uid); const dead = deadOf(uid);
-  const deadSum = dead.reduce((t, d) => t + d.salary, 0);
-  const rows = mine().map(c => ({ c, p: S.P.get(c.player_id) || {} })).sort((a, b) => 'QBRBWRTE'.indexOf(a.p.pos) - 'QBRBWRTE'.indexOf(b.p.pos) || b.c.salary - a.c.salary);
-  const fa = l.phase === 'fa'; const tagUsed = (members().find(m => m.user_id === uid) || {}).tag_used;
-  const tr = rows.map(({ c, p }) => {
-    const exp = c.years_left === 1 && c.next_years == null;
-    return `<tr><td><div class="row" style="flex-wrap:nowrap">${logo(p.nfl_team, 'sm')}<div><b>${esc(p.name)}</b><div class="small mute">${posTag(p.pos)} ${esc(p.nfl_team)} · age ${p.age ?? '–'}</div></div></div></td>
-      <td class="r num" style="font-size:19px">${fm(c.salary)}</td><td class="r">${plural(c.years_left, 'yr')}${c.next_years ? `<div class="tiny" style="color:var(--volt)">${c.next_tag ? 'Tagged' : 'Extended'}: ${fm(c.next_salary)} × ${c.next_years}</div>` : ''}</td>
-      <td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
-        ${fa && exp ? `<button class="btn cy sm" data-extend="${c.player_id}">Extend</button>${tagUsed ? '' : `<button class="btn sm" data-tag="${c.player_id}">Tag</button>`}` : ''}
-        ${l.phase !== 'draft' ? `<button class="btn ghost sm" data-release="${c.player_id}">Release</button>` : ''}</div></td></tr>`; }).join('');
-  const counts = ['QB','RB','WR','TE'].map(k => `<span class="chip">${k} ${rows.filter(r => r.p.pos === k).length}</span>`).join('');
-  return `<div class="stack">
-    <section class="hero stack"><div class="between"><span class="up eyebrow">${esc(mem(uid).team)}</span><span class="row">${counts}</span></div>
-      <div class="row" style="gap:28px"><div class="stat"><b>${fm(l.cap - used)}</b><span>Cap space</span></div><div class="stat"><b>${fm(used - deadSum)}</b><span>Contracts</span></div>
-        <div class="stat"><b style="color:${deadSum ? 'var(--red)' : 'inherit'}">${fm(deadSum)}</b><span>Dead money</span></div><div class="stat"><b>${rows.length}/${l.roster_size}</b><span>Roster</span></div></div>
-      <div class="capbar"><i class="u" style="width:${(used - deadSum) / l.cap * 100}%"></i><i class="d" style="width:${deadSum / l.cap * 100}%"></i></div></section>
-    ${fa ? `<div class="banner small">Free agency: extend players in the last year of their deal (3 offers each), or use your one franchise tag${tagUsed ? ' (used)' : ''}. New deals start next season.</div>` : ''}
-    <section class="card"><div class="tw"><table class="t"><thead><tr><th>Player</th><th class="r">Salary</th><th class="r">Years</th><th></th></tr></thead><tbody>${tr || '<tr><td colspan="4" class="empty">No players yet.</td></tr>'}</tbody></table></div></section>
-    ${dead.length ? `<section class="card sec"><h3>Dead money</h3><table class="t"><tbody>${dead.map(d => `<tr><td>${esc(d.player_name)}</td><td class="r num" style="color:var(--red)">${fm(d.salary)}</td><td class="r">${plural(d.years_left, 'yr')} left</td></tr>`).join('')}</tbody></table></section>` : ''}
-  </div>`;
-}
-
-function playerRows(list, sel) {
-  return list.slice(0, 200).map(({ p, a, own }) => `<button class="pl ${sel === p.id ? 'sel' : ''}" data-sel="${p.id}">${logo(p.nfl_team)}
-    <span class="grow"><span class="nm">${esc(p.name)}</span><span class="sub">${posTag(p.pos)} ${esc(p.nfl_team)} · ${p.age ?? '–'} yrs${p.status === 'RES' ? ' · IR' : ''}${own ? ' · <span style="color:var(--cyan)">' + esc(own) + '</span>' : ''}</span></span>
-    <span class="pr">${a == null ? '' : fm(a)}</span></button>`).join('') || '<p class="empty">No players match.</p>';
-}
 function filtered(freeOnly) {
   const own = new Map(contracts().map(c => [c.player_id, c.user_id]));
   return [...S.P.values()].filter(p => (!freeOnly || !own.has(p.id)) && (S.pos === 'All' || p.pos === S.pos) && (!S.q || p.name.toLowerCase().includes(S.q.toLowerCase())))
@@ -396,7 +365,7 @@ function dealPanel(p) {
   const l = L(); const c = owner(p.id); const t = S.talks.get(p.id) || { used: 0, low: 0, walked: false, mark: 1, hist: [] };
   const [c1, c2, tn] = TEAMS[p.nfl_team] || ['#333', '#555', p.nfl_team];
   const head = `<div class="pcard"><div class="stripe" style="background:linear-gradient(90deg,${c1} 0 70%,${c2} 70%)"></div>${logo(p.nfl_team, 'lg')}
-    <div class="grow"><h2>${esc(p.name)}</h2><div class="small mute">${posTag(p.pos)} ${esc(tn)} · age ${p.age ?? '–'}${p.status === 'RES' ? ' · on IR' : ''}</div>
+    <div class="grow"><h2>${esc(p.name)} ${injTag(p)}${rookieTag(p)}</h2><div class="small mute">${posTag(p.pos)} ${esc(tn)}${p.injury ? ' · ' + esc(p.injury) : ''} · age ${p.age ?? '–'}${p.status === 'RES' ? ' · on IR' : ''}</div>
     <div class="small mute">${p.games ? f1(p.ppg) + ' PPG in ' + l.season + ' (' + p.games + ' g)' : 'No games this season'} · ${p.ppg_prev ? f1(p.ppg_prev) + ' PPG last year' : 'no stats last year'}</div></div></div>`;
   const extend = c && c.user_id === me() && l.phase === 'fa' && c.years_left === 1 && c.next_years == null;
   if (c && !extend) {
@@ -409,8 +378,8 @@ function dealPanel(p) {
   const mark = Number(t.mark) || 1; const yrs = S.yrs; const A = askOf(p.id, yrs, mark);
   const counter = t.counter_amt != null ? Math.round(t.counter_amt * A / askOf(p.id, t.counter_yrs, mark)) : null;
   const lim = l.phase === 'season' ? 5 : 3; const left = lim - (t.used || 0);
-  const space = l.cap - capUsed(me()) + (extend ? c.salary : 0);
-  const full = !extend && mine().length >= l.roster_size;
+  const space = l.cap - capView(me());
+  const full = rosterView(me()) >= rosterMax();
   if (S.amt == null) S.amt = Math.max(l.min_salary, Math.min(counter || Math.round(A * .9), space > 0 ? space : A));
   const amt = S.amt; const hi = Math.max(l.min_salary + 1, Math.min(l.max_salary, Math.round(Math.max(A * 1.15, A + 10))));
   const base0 = askOf(p.id, yrs, 1); const mood = mark > 1 ? Math.round((A / base0 - 1) * 100) : 0;
@@ -433,7 +402,7 @@ function dealPanel(p) {
 }
 
 /* ---------- draft ---------- */
-function draftTab() {
+function baseDraftTab() {
   const l = L(); const picks = S.snap.picks || [];
   const on = picks.find(k => !k.player_id); const mineOn = on && on.user_id === me();
   const made = picks.filter(k => k.player_id);
@@ -462,8 +431,8 @@ function draftTab() {
       <div class="row"><div class="stat"><b>${fm(l.cap - used)}</b><span>Your cap</span></div><div class="stat"><b>${mine().length}/${l.roster_size}</b><span>Roster</span></div>
         <button class="btn ${myAuto ? 'cy' : ''} sm" data-act="auto">${myAuto ? 'Auto-draft on' : 'Auto-draft off'}</button></div></div></section>
     ${made.length || next ? `<div class="board">${recent}${next}</div>` : ''}
-    <div class="grid gside"><section class="card sec">${filterBar(false)}<div class="list">${playerRows(filtered(true).map(x => ({ ...x, a: askOf(x.p.id, 3) })), S.sel)}</div></section>
-      <div class="stack">${form}${myRosterMini()}</div></div></div>`;
+    <div class="grid gside"><section class="card sec">${filterBar(false)}<div class="list">${playerRows(filtered(true).map(x => ({ ...x, a: askOf(x.p.id, 3) })), S.sel, S.snap.queue || [])}</div></section>
+      <div class="stack">${form}${queueCard(id => !owner(id))}${myRosterMini()}</div></div></div>`;
 }
 function myRosterMini() {
   const rows = mine().map(c => ({ c, p: S.P.get(c.player_id) || {} })).sort((a, b) => 'QBRBWRTE'.indexOf(a.p.pos) - 'QBRBWRTE'.indexOf(b.p.pos) || b.c.salary - a.c.salary);
@@ -471,91 +440,8 @@ function myRosterMini() {
     ${rows.map(({ c, p }) => `<div class="between small"><span>${posTag(p.pos)} ${esc(p.name)}</span><span class="num" style="font-size:16px">${fm(c.salary)} × ${c.years_left}</span></div>`).join('') || '<p class="mute">No picks yet.</p>'}</section>`;
 }
 let clockTimer;
-function tickClock() {
-  clearInterval(clockTimer);
-  const l = L(); if (!l || l.phase !== 'draft' || !l.pick_deadline) return;
-  const run = () => {
-    const el = $('#clock'); if (!el) return;
-    const ms = new Date(l.pick_deadline) - nowS(); const s = Math.max(0, Math.ceil(ms / 1000));
-    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
-    el.textContent = h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`;
-    el.classList.toggle('hot', s <= 15);
-    if (ms <= 0 && S.expiring !== l.pick_deadline) { S.expiring = l.pick_deadline; rpc('draft_expire', { p_league: S.lid }).then(() => loadSnap()).then(render).catch(() => {}); }
-  };
-  run(); clockTimer = setInterval(run, 500);
-}
-
 /* ---------- trades ---------- */
-function tradesTab() {
-  const l = L(); const ts = S.snap.trades || []; const T = S.trade;
-  const names = arr => arr.map(id => { const p = S.P.get(id) || {}; const c = owner(id); return `<div class="small">${posTag(p.pos)} ${esc(p.name)} <span class="mute">${c ? fm(c.salary) + ' × ' + c.years_left : ''}</span></div>`; }).join('') || '<div class="small mute">Nothing</div>';
-  const card = t => { const out = t.proposer === me();
-    return `<div class="card flat stack"><div class="between"><b>${out ? 'You → ' + esc(mem(t.receiver).team) : esc(mem(t.proposer).team) + ' → you'}</b><span class="chip ${t.status === 'accepted' ? 'on' : ''}">${t.status}</span></div>
-      <div class="grid g2" style="gap:10px"><div><span class="up mute">${out ? 'You give' : 'They give'}</span>${names(t.give_players)}</div><div><span class="up mute">${out ? 'You get' : 'You give'}</span>${names(t.get_players)}</div></div>
-      ${t.note ? `<p class="small mute">“${esc(t.note)}”</p>` : ''}
-      ${t.status === 'pending' ? (out ? `<button class="btn ghost sm" data-cancel="${t.id}">Cancel offer</button>` : `<div class="row"><button class="btn go sm" data-accept="${t.id}">Accept</button><button class="btn bad sm" data-reject="${t.id}">Decline</button></div>`) : ''}</div>`; };
-  const pending = ts.filter(t => t.status === 'pending'); const done = ts.filter(t => t.status !== 'pending' && (t.proposer === me() || t.receiver === me() || t.status === 'accepted')).slice(0, 10);
-  let builder = '';
-  if (T) {
-    const other = members().filter(m => m.user_id !== me());
-    const sideList = (uid, set, key) => contracts().filter(c => c.user_id === uid).map(c => ({ c, p: S.P.get(c.player_id) || {} }))
-      .sort((a, b) => b.c.salary - a.c.salary).map(({ c, p }) => `<label class="check"><input type="checkbox" data-tpick="${key}" value="${c.player_id}" ${set.includes(c.player_id) ? 'checked' : ''}>
-        <span class="grow">${posTag(p.pos)} ${esc(p.name)}</span><span class="num" style="font-size:16px">${fm(c.salary)} × ${c.years_left}</span></label>`).join('');
-    const sum = ids => ids.reduce((t, id) => t + ((owner(id) || {}).salary || 0), 0);
-    const myAfter = l.cap - capUsed(me()) + sum(T.give) - sum(T.get); const thAfter = T.to ? l.cap - capUsed(T.to) + sum(T.get) - sum(T.give) : null;
-    builder = `<section class="card hl stack"><div class="between"><h2>New trade</h2><button class="btn ghost sm" data-act="closeTrade">Close</button></div>
-      <label class="f"><span>Trade with</span><select id="tto"><option value="">Pick a team</option>${other.map(m => `<option value="${m.user_id}" ${T.to === m.user_id ? 'selected' : ''}>${esc(m.team)}</option>`).join('')}</select></label>
-      ${T.to ? `<div class="grid g2"><div class="sec"><h3>You give</h3><div class="list" style="max-height:320px">${sideList(me(), T.give, 'give')}</div></div><div class="sec"><h3>You get</h3><div class="list" style="max-height:320px">${sideList(T.to, T.get, 'get')}</div></div></div>
-      <div class="row" style="gap:22px"><div class="stat"><b style="color:${myAfter < 0 ? 'var(--red)' : 'inherit'}">${fm(myAfter)}</b><span>Your space after</span></div><div class="stat"><b style="color:${thAfter < 0 ? 'var(--red)' : 'inherit'}">${fm(thAfter)}</b><span>Their space after</span></div></div>
-      <input id="tnote" maxlength="280" placeholder="Add a note (optional)" value="${esc(T.note || '')}">
-      <button class="btn go" data-act="sendTrade" ${(T.give.length || T.get.length) && myAfter >= 0 && thAfter >= 0 && !S.busy ? '' : 'disabled'}>Send offer</button>` : ''}</section>`;
-  }
-  return `<div class="stack">${builder || '<div class="between"><h2>Trades</h2><button class="btn go" data-act="newTrade">Propose a trade</button></div>'}
-    <section class="sec"><h3>Open offers</h3>${pending.map(card).join('') || '<p class="mute small">No open offers.</p>'}</section>
-    ${done.length ? `<section class="sec"><h3>Recent</h3>${done.map(card).join('')}</section>` : ''}
-    <p class="tiny dim">Contracts move with the player. Both teams must stay under the cap and the roster limit.</p></div>`;
-}
-
 /* ---------- league home ---------- */
-function leagueTab() {
-  const l = L(); const isC = l.commissioner === me(); const ms = members();
-  const st = S.snap.standings || [];
-  const stand = st.length && l.phase !== 'setup' && l.phase !== 'draft' ? `<section class="card sec"><h3>Standings</h3><div class="tw"><table class="t"><thead><tr><th>#</th><th>Team</th><th class="r">W-L-T</th><th class="r">PF</th><th class="r">PA</th></tr></thead><tbody>
-    ${st.map((s, i) => `<tr class="${s.user_id === me() ? 'me' : ''}"><td class="num">${i + 1}</td><td><b>${esc(mem(s.user_id).team)}</b>${i < 4 && l.reg_end <= 15 ? ' <span class="tiny" style="color:var(--volt)">●</span>' : ''}</td><td class="r num">${s.w}-${s.l}${s.t ? '-' + s.t : ''}</td><td class="r num">${f1(s.pf)}</td><td class="r num">${f1(s.pa)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="tiny dim">${l.reg_end <= 15 ? `Regular season weeks ${l.start_week}–${l.reg_end}. Top 4 make the playoffs: semis week ${l.reg_end + 1}, title game week ${l.reg_end + 2}.` : `Regular season weeks ${l.start_week}–${l.reg_end}. Best record wins the title.`}</p></section>` : '';
-  const teams = ms.map(m => { const open = S.teamOpen === m.user_id; const cs = contracts().filter(c => c.user_id === m.user_id).map(c => ({ c, p: S.P.get(c.player_id) || {} })).sort((a, b) => b.c.salary - a.c.salary);
-    return `<div class="card flat"><button class="between pl" data-team="${m.user_id}" style="padding:4px 0"><span><b>${esc(m.team)}</b> <span class="small mute">${esc(m.name)}${m.user_id === l.commissioner ? ' · commissioner' : ''}</span></span><span class="small mute">${m.roster}/${l.roster_size} · ${fm(l.cap - m.cap_used)} left</span></button>
-      ${open ? `<div class="stack" style="gap:4px;margin-top:8px">${cs.map(({ c, p }) => `<div class="between small"><span>${posTag(p.pos)} ${esc(p.name)}</span><span class="num" style="font-size:16px">${fm(c.salary)} × ${c.years_left}</span></div>`).join('') || '<p class="small mute">No players.</p>'}</div>` : ''}</div>`; }).join('');
-  let comm = '';
-  if (isC) {
-    const full = ms.length === l.team_count;
-    comm = `<section class="card stack"><h3>Commissioner</h3>
-      ${l.phase === 'setup' ? `<p class="small mute">${ms.length} of ${l.team_count} teams have joined.</p>
-        <div class="grid g2" style="gap:10px"><label class="f"><span>Pick clock</span><select id="setClock">${TIMERS.map(([v, t]) => `<option value="${v}" ${v === l.pick_seconds ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label class="f"><span>First week</span><select id="setWeek">${Array.from({ length: 17 }, (_, i) => `<option ${i + 1 === l.start_week ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label></div>
-        <button class="btn" data-act="saveSettings">Save settings</button>
-        <button class="btn go" data-act="startDraft" ${full && !S.busy ? '' : 'disabled'}>Start the draft</button>` : ''}
-      ${l.phase === 'draft' ? `<label class="f"><span>Pick clock</span><select id="setClock">${TIMERS.map(([v, t]) => `<option value="${v}" ${v === l.pick_seconds ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn" data-act="saveSettings">Update clock</button>` : ''}
-      ${l.phase === 'draft' || l.phase === 'setup' ? `<div class="sec"><span class="up mute">Auto-draft (for absent owners)</span>${ms.map(m => `<label class="check"><input type="checkbox" data-autofor="${m.user_id}" ${m.autodraft ? 'checked' : ''}><span class="grow">${esc(m.team)}</span></label>`).join('')}</div>` : ''}
-      ${l.phase === 'season' ? `<p class="small mute">When the season is over, open free agency. Pending trades are cancelled.</p><button class="btn" data-act="advance">Start free agency</button>` : ''}
-      ${l.phase === 'fa' ? `<p class="small mute">Start the ${l.season + 1} season: contracts lose a year, expired deals come off, extensions and tags kick in, a new schedule is made.</p><button class="btn go" data-act="advance">Start ${l.season + 1} season</button>` : ''}
-    </section>`;
-  }
-  return `<div class="stack">
-    <section class="hero"><div class="between" style="flex-wrap:wrap;gap:16px"><div class="stack" style="gap:6px"><span class="up eyebrow">${PHASE[l.phase]} · ${l.season}</span><h1>${esc(l.name)}</h1>
-      <span class="small mute">${l.team_count} teams · ${fm(l.cap)} cap · ${l.roster_size}-man rosters · TE premium</span></div>
-      <div style="text-align:right"><span class="up mute">Join code</span><div class="code">${esc(l.join_code)}</div><button class="btn sm" data-act="copyInvite">Copy invite</button></div></div></section>
-    ${l.champion ? `<div class="banner row"><span style="font-size:26px">🏆</span><div><b>${esc(mem(l.champion).team)}</b> won the ${l.season} title.</div></div>` : ''}
-    <div class="grid g2"><div class="stack">${stand}<section class="sec"><div class="between"><h3>Teams</h3><button class="btn ghost sm" data-act="rename">Rename my team</button></div>${teams}</section></div>
-      <div class="stack">${comm}<section class="card sec"><h3>Rules</h3><ul class="small mute" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
-        <li>${fm(l.cap)} hard cap and ${l.roster_size} roster spots. Every contract is fully guaranteed.</li>
-        <li>Snake draft: you offer each pick a contract on the spot, at or above his ask.</li>
-        <li>Free agents: 5 offers per player during the season, 3 in free agency. Lowball him and his price climbs 5–20%. Lowball twice and he walks.</li>
-        <li>Free agency: extend your players in their last year, or use one franchise tag per offseason.</li>
-        <li>Releasing a player keeps his salary on your cap as dead money until his deal would have ended.</li>
-        <li>Lineup: QB, 2 RB, 2 WR, TE, 2 FLEX, SUPERFLEX. Players lock at their kickoff.</li></ul></section></div></div></div>`;
-}
-
 /* ---------- actions ---------- */
 async function reloadAll() { await loadSnap(); await Promise.all([loadTalks(), loadWeek()]); }
 const handlers = {
@@ -681,4 +567,4 @@ async function boot() {
   try { await loadLeagues(); } catch (e) { toast(e.message, true); }
   render();
 }
-boot();
+// boot() runs at the end of features.js

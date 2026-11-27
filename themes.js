@@ -3,6 +3,7 @@
    so the newest choice wins on every device (an older account value can't undo a new pick). */
 const THEMES = [
   ['broadcast', 'Sunday Night', 'Navy and pylon orange. The default.', '#0f1b2d', 'DCL'],
+  ['sleeper', 'Sleeper style', 'Slate and mint, pill tabs. Feels like the Sleeper app.', '#181c28', 'PPR'],
   ['side', '8-Bit', 'Bricks, coins and blue skies', '#5c94fc', '1-1'],
   ['arcade', 'Arcade', 'Neon maze, high scores', '#000000', '1UP'],
   ['crime', 'Crime Saga', 'Sunset city, cash and missions', '#2a0f4a', 'WANTED'],

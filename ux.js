@@ -120,7 +120,7 @@ function rosterTab() {
   const tm = m.tag_used;
   const row = ({ c, p, v }) => { const exp = c.years_left === 1 && c.next_years == null; const leaving = fa && exp; const g = gameOf(p.nfl_team);
     return `<div class="rrow ${leaving ? 'fade' : ''}" data-card="${p.id}" role="button" tabindex="0">${avatar(p, 42)}
-      <div class="grow" style="min-width:0"><div class="nm ell">${esc(p.name)} ${injTag(p)}${rookieTag(p)}</div>
+      <div class="grow" style="min-width:0"><div class="nm ell">${esc(p.name)} ${injTag(p)}${rookieTag(p)}${typeof slotOf === 'function' && slotOf(p.id) !== 'active' ? ` <span class="pos" style="color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)">${slotOf(p.id) === 'ir' ? 'IR' : 'TAXI'}</span>` : ''}</div>
         <div class="sub ell">${posTag(p.pos)} ${esc(teamLabel(p))} · ${p.games ? f1(p.ppg) + ' ppg' : p.ppg_prev ? f1(p.ppg_prev) + ' ppg ’' + String(l.season - 1).slice(2) : 'no stats'}${p.age ? ' · ' + p.age : ''}${l.phase === 'season' && hasSched() && !g ? ' · <b style="color:var(--gold)">BYE</b>' : ''}</div>
         ${mineT && leaving ? `<div class="row" style="gap:6px;margin-top:6px"><span class="tiny" style="color:var(--gold)">Expiring</span><button class="btn cy sm" data-extend="${p.id}">Extend</button>${tm ? '' : `<button class="btn sm" data-tag="${p.id}">Tag</button>`}</div>` : ''}</div>
       <div class="money-r"><b class="num">${fm(sal(c))}</b><span class="tiny mute">× ${plural(c.next_years || c.years_left, 'yr')}${c.next_years ? ' (new)' : ''}</span>${valTag(v)}</div></div>`; };
@@ -345,5 +345,5 @@ async function checkVersion() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 setInterval(checkVersion, 5 * 60 * 1000); setTimeout(checkVersion, 4000);
 
-boot();
+// boot() runs at the end of social.js
 window.addEventListener('hashchange', () => closeCard());

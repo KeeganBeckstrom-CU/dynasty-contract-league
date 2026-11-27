@@ -556,7 +556,7 @@ setInterval(async () => {
   try {
     const before = JSON.stringify([S.snap.picks && S.snap.picks.filter(k => k.player_id).length, l.phase, S.snap.trades.length]);
     await loadSnap();
-    if ((S.tab === 'matchup' || (S.tab === 'lineup' && !S.ed)) && l.phase !== 'draft') await loadWeek();
+    if ((S.tab === 'matchup' || ((S.tab === 'lineup' || S.tab === 'team') && !S.ed)) && l.phase !== 'draft') await loadWeek();
     const after = JSON.stringify([S.snap.picks && S.snap.picks.filter(k => k.player_id).length, L().phase, S.snap.trades.length]);
     if (!typing && (before !== after || S.tab === 'matchup' || l.phase === 'draft')) render();
     if (L().phase !== l.phase) { const tabs = tabsFor(L()).map(t => t[0]); if (!tabs.includes(S.tab)) { S.tab = tabs[0]; setHash(); render(); } }

@@ -156,9 +156,9 @@ function tradesTab() {
 /* ---------- league hub: overview, feed, history, commissioner ---------- */
 function leagueTab() {
   const l = L(); const isC = l.commissioner === me();
-  const segs = [['home','Overview'],['feed','Activity'],['history','History'], ...(isC ? [['commish','Commish']] : [])];
+  const segs = [['home','Overview'],['power','Power'],['awards','Awards'],['bracket','Playoffs'],['feed','Activity'],['history','History'], ...(isC ? [['commish','Commish']] : [])];
   S.lseg = segs.some(s => s[0] === S.lseg) ? S.lseg : 'home';
-  const body = { home: leagueHome, feed: feedView, history: historyView, commish: commishView }[S.lseg]();
+  const body = { home: leagueHome, power: () => powerView(), awards: () => awardsView(), bracket: () => bracketView(), feed: feedView, history: historyView, commish: commishView }[S.lseg]();
   return `<div class="stack">
     <section class="hero"><div class="between" style="flex-wrap:wrap;gap:16px"><div class="stack" style="gap:6px"><span class="up eyebrow">${PHASE[l.phase]} · ${l.season}${l.rookie_status === 'draft' ? ' · rookie draft' : ''}</span><h1>${esc(l.name)}</h1>
       <span class="small mute">${l.team_count} teams · ${fm(l.cap)} cap · ${l.roster_size}-man rosters · TE premium</span></div>
@@ -207,6 +207,8 @@ function eventLine(e) {
     case 'rookie_draft': return d.status === 'draft' ? 'The rookie draft started' : 'The rookie draft is complete';
     case 'rookie_skip': return `${who}'s pick #${d.pick} was skipped (no cap or roster room)`;
     case 'rookie_pick': return '';
+    case 'block': return `${who} put ${pn} on the trade block${d.note ? ': “' + esc(d.note) + '”' : ''}`;
+    case 'slot': return d.slot === 'ir' ? `${who} moved ${pn} to IR` : d.slot === 'taxi' ? `${who} moved ${pn} to the taxi squad` : `${who} activated ${pn}`;
     case 'claim': return `${who} took over ${esc(d.team || 'a team')}`;
     case 'commish': return `Commissioner: ${{ undo_pick: `undid the last pick (${esc(d.player || '')})`, veto: 'vetoed a trade offer', reverse: 'reversed a trade', edit: `changed ${p ? esc(p.name) : 'a'} contract from ${esc(d.from)} to ${esc(d.to)}`, drop: `removed ${pn} from ${esc(mem(e.other).team)}`, transfer: `handed the commissioner role to ${esc(mem(e.other).team)}` }[d.action] || d.action}`;
     default: return '';

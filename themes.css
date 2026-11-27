@@ -270,3 +270,83 @@ html[data-theme=block] .acc-list{background:#8b8b8b;border:2px solid #000;border
 html[data-theme=block] .acc-list button{color:#fff;text-shadow:2px 2px 0 #3f3f3f;border-color:#555}
 html[data-theme=block] .acc-list button.bad{color:#ffb3b3}
 html[data-theme=block] .acc .who b{color:#3f3f3f}
+
+/* ================= SLEEPER STYLE =================
+   Modeled on the layout and colors of the Sleeper fantasy app: slate navy, mint accent,
+   lavender secondary, pill tabs, Poppins + Lato. No Sleeper logos or artwork. */
+html[data-theme=sleeper]{
+  --bg:#181c28;--s1:#1f2431;--s2:#262c3b;--s3:#2e3546;--line:rgba(58,70,91,.55);--line2:rgba(98,112,140,.45);
+  --ink:#ffffff;--mute:#a3acc2;--dim:#6b7590;
+  --volt:#00ceb8;--volt2:#00b3a0;--cyan:#a3acff;--red:#ff5c8a;--gold:#f4b54b;--good:#00ceb8;
+  --qb:#ff5c8a;--rb:#00ceb8;--wr:#5ab8ff;--te:#f4b54b;
+  --r:14px;--r2:10px;--field:#151926;--row:rgba(58,70,91,.45);--topbg:#141824;
+  --disp:"Poppins",system-ui,sans-serif;--body:"Lato",system-ui,sans-serif;
+}
+html[data-theme=sleeper] body{font-size:15px}
+html[data-theme=sleeper] h1,html[data-theme=sleeper] h2,html[data-theme=sleeper] h3,html[data-theme=sleeper] .num,html[data-theme=sleeper] .brand-t,
+html[data-theme=sleeper] .top .lg b,html[data-theme=sleeper] .stat b,html[data-theme=sleeper] .tile b,html[data-theme=sleeper] .pl .pr,html[data-theme=sleeper] .lu .p,
+html[data-theme=sleeper] .slot .p,html[data-theme=sleeper] .sc-pts,html[data-theme=sleeper] .score .pts{font-family:"Poppins",system-ui,sans-serif;font-stretch:100%;letter-spacing:-.01em}
+html[data-theme=sleeper] h1{font-size:26px;font-weight:700}html[data-theme=sleeper] h2{font-size:20px;font-weight:700}html[data-theme=sleeper] h3{font-size:16px;font-weight:600}
+html[data-theme=sleeper] .sc-pts{font-size:34px;font-weight:600}
+html[data-theme=sleeper] .top .lg b{font-size:17px;font-weight:600}
+html[data-theme=sleeper] .top .cap b{font-family:"Poppins";font-stretch:100%;font-size:16px;color:var(--volt)}
+html[data-theme=sleeper] .mark{background:#2e3546;color:var(--volt);border-radius:10px}
+html[data-theme=sleeper] .acct{background:var(--volt);color:#0b1a1c;border:0}
+/* pill tabs with icons, the selected one filled mint */
+html[data-theme=sleeper] .tabs{background:var(--topbg);gap:6px;padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+html[data-theme=sleeper] .tabs button{font-family:"Poppins";font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;border-radius:8px;padding:8px 12px;border:0;background:rgba(0,206,184,.08);color:var(--volt)}
+html[data-theme=sleeper] .tabs button.on{background:var(--volt);color:#0b1a1c}
+@media (min-width:761px){html[data-theme=sleeper] .tabs .ic{display:block}html[data-theme=sleeper] .tabs .ic svg{width:16px;height:16px}html[data-theme=sleeper] .tabs button{flex-direction:row;gap:6px}}
+@media (max-width:760px){
+  html[data-theme=sleeper] .tabs{gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  html[data-theme=sleeper] .tabs button{background:transparent;color:var(--dim);font-size:10px;padding:6px 2px;text-transform:none;letter-spacing:0}
+  html[data-theme=sleeper] .tabs button.on{background:transparent;color:var(--volt)}
+}
+/* segmented controls become pills */
+html[data-theme=sleeper] .seg{border:0;gap:6px;background:transparent;padding:2px 0}
+html[data-theme=sleeper] .seg button{border:0;border-radius:999px;background:var(--s2);color:var(--mute);font-family:"Poppins";font-size:13px;font-weight:600;padding:7px 14px;margin:0}
+html[data-theme=sleeper] .seg button.on{background:#e4e8f5;color:#181c28}
+html[data-theme=sleeper] .chip{border-radius:999px;font-family:"Poppins";font-weight:500;font-size:12px}
+html[data-theme=sleeper] .chip.on{background:var(--volt);color:#0b1a1c;border-color:var(--volt)}
+html[data-theme=sleeper] .qpos .chip{background:var(--s2);border-color:transparent}
+html[data-theme=sleeper] .qpos .chip.on{background:#e4e8f5;color:#181c28}
+/* buttons */
+html[data-theme=sleeper] .btn{font-family:"Poppins";font-weight:600;font-size:13.5px;border-radius:8px}
+html[data-theme=sleeper] .btn.go{background:var(--volt);color:#0b1a1c}
+html[data-theme=sleeper] .btn.cy{color:var(--cyan);border-color:rgba(163,172,255,.5)}
+html[data-theme=sleeper] .btn.bad{color:var(--red);border-color:rgba(255,92,138,.5)}
+/* cards: slate panels, softer edges */
+html[data-theme=sleeper] .card,html[data-theme=sleeper] .hero,html[data-theme=sleeper] .sc,html[data-theme=sleeper] .bm{background:var(--s1);border-color:transparent}
+html[data-theme=sleeper] .card.hl{border-color:rgba(0,206,184,.4)}
+/* matchup cards: mint for the leader, pink for the trailer */
+html[data-theme=sleeper] .wpbar i{background:var(--red)}
+html[data-theme=sleeper] .sc.lead .wpbar i{background:var(--volt)}
+html[data-theme=sleeper] .sc.lead .sc-pts{color:#fff}
+html[data-theme=sleeper] .sc-meta span:first-child{color:var(--volt)}
+html[data-theme=sleeper] .sc:not(.lead) .sc-meta span:first-child{color:var(--red)}
+html[data-theme=sleeper] .wpbar.two{background:var(--red)}
+html[data-theme=sleeper] .lu .mid .pos{border-radius:999px;background:var(--s3);color:var(--mute)}
+html[data-theme=sleeper] .pos{border-radius:4px;font-family:"Poppins";font-weight:600}
+/* players: rounded rows */
+html[data-theme=sleeper] .pl.sel{box-shadow:inset 3px 0 0 var(--volt);background:rgba(0,206,184,.07)}
+html[data-theme=sleeper] .pl .pr{font-size:16px;color:var(--volt)}
+/* league chat: the heart of it */
+html[data-theme=sleeper] .chatbox{background:var(--s1);border-color:transparent}
+html[data-theme=sleeper] .chatbox.dock{background:var(--s1)}
+html[data-theme=sleeper] .chathead h3{font-family:"Poppins";font-weight:600}
+html[data-theme=sleeper] .csys{background:transparent;border-left:3px solid #e4e8f5;border-radius:0;padding:4px 10px}
+html[data-theme=sleeper] .ccompose input{background:#151926;border-color:transparent;border-radius:999px}
+html[data-theme=sleeper] .ccompose .btn.go{background:transparent;color:var(--mute)}
+html[data-theme=sleeper] .creact.on{border-color:var(--volt);background:rgba(0,206,184,.14)}
+html[data-theme=sleeper] .mention{color:var(--volt)}
+html[data-theme=sleeper] .dmb.me{background:#3a3f7a}
+html[data-theme=sleeper] .popt.on{border-color:var(--volt)}
+html[data-theme=sleeper] .popt i{background:rgba(0,206,184,.2)}
+html[data-theme=sleeper] .bcard{border:0}
+html[data-theme=sleeper] .capbar .u{background:var(--volt)}
+html[data-theme=sleeper] .todo-i.hot .dot{background:var(--red)}
+html[data-theme=sleeper] .mockbar{background:#1f2431;border-bottom-color:var(--line)}
+html[data-theme=sleeper] table.t th{font-family:"Poppins";font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.03em}
+.sw.t-sleeper{background:linear-gradient(180deg,#181c28 0 50%,#1f2431 50%);box-shadow:inset 0 -6px 0 #00ceb8}
+.sw.t-sleeper i{font-family:"Poppins";font-weight:700;font-size:16px;color:#00ceb8;text-shadow:none;bottom:16px}
+@media (min-width:1180px){html[data-theme=sleeper] .chatdock{top:calc(56px + 53px)}html[data-theme=sleeper] body:has(.mockbar) .chatdock{top:calc(56px + 54px + 53px)}}

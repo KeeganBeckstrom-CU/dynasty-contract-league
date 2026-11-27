@@ -8,7 +8,7 @@ const expLabel = p => p.experience === 0 ? 'Rookie' : p.experience != null ? `Ye
 function avatar(p, size = 44) {
   const [c1, c2] = teamInfo(p.nfl_team);
   return `<span class="av" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${c1} 0 62%,${c2} 62%)">
-    <b style="font-size:${Math.round(size * .38)}px">${p.jersey != null && p.jersey !== 0 ? p.jersey : p.pos || ''}</b>${TEAMS[p.nfl_team] ? `<img alt="" src="logos/${p.nfl_team}.png" loading="lazy">` : ''}</span>`;
+    <b style="font-size:${Math.round(size * .38)}px">${p.jersey != null ? p.jersey : p.pos || ''}</b>${TEAMS[p.nfl_team] ? `<img alt="" src="logos/${p.nfl_team}.png" loading="lazy">` : ''}</span>`;
 }
 function statLine(st) {
   if (!st) return '';

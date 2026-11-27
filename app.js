@@ -195,13 +195,14 @@ function render() {
   if (keep) { const el = document.getElementById(keep); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
   tickClock();
 }
+const MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M9.5 14.5l5-5M10.5 11.5l2 2M12.5 9.5l2 2"/></svg>';
+const initials = () => { const n = (sess && sess.user && sess.user.user_metadata && sess.user.user_metadata.name) || (sess && sess.user && sess.user.email) || '?'; return esc(n.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()); };
 function topBar() {
   const l = L();
-  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${l.phase === 'season' ? 'Week ' + l.week + ' · ' + l.season : PHASE[l.phase] + ' · ' + l.season}</span></div>` : '<span class="brand-t">Dynasty Contract League</span>';
-  return `<header class="top"><div class="brand" data-act="home"><span class="mark">◆</span></div>${left}<span class="grow"></span>
-    ${l ? `<div class="stat" style="text-align:right"><span>Cap left</span><b class="num" style="font-size:22px">${fm(l.cap - capView(me()))}</b></div>` : ''}
-    <button class="btn ghost sm" data-themes title="Change the look" aria-label="Change the look">🎨</button>
-    <button class="btn ghost sm" data-act="${l ? 'home' : 'signout'}">${l ? 'Leagues' : 'Sign out'}</button></header>`;
+  const left = l ? `<div class="lg"><b>${esc(l.name)}</b><span>${l.phase === 'season' ? 'Week ' + l.week + ', ' + l.season : PHASE[l.phase] + ', ' + l.season}</span></div>` : '<span class="brand-t grow">Dynasty Contract League</span>';
+  return `<header class="top"><button class="brand mark" data-act="home" aria-label="Your leagues" style="border:0;cursor:pointer">${MARK}</button>${left}
+    ${l ? `<div class="cap"><b>${fm(l.cap - capView(me()))}</b><span>cap space</span></div>` : ''}
+    <button class="acct" data-account aria-label="Your account and the app's look">${initials()}</button></header>`;
 }
 function navBar() {
   const l = L(); const live = S.wv && S.wv.games && S.wv.games.some(g => g.state === 'in');
@@ -213,7 +214,7 @@ function navBar() {
 function authView() {
   const up = S.authMode === 'up';
   return `<main><section class="auth stack">
-    <div class="row"><span class="mark bigmark">◆</span><div><h1>Dynasty Contract League</h1><p class="mute">Contracts, a $255M cap, and agents who remember how you treated them.</p></div></div>
+    <div class="row"><span class="mark bigmark">${MARK}</span><div><h1>Dynasty Contract League</h1><p class="mute">Contracts, a $255M cap, and agents who remember how you treated them.</p></div></div>
     <div class="card stack">
       <div class="seg"><button data-auth="in" class="${up ? '' : 'on'}">Sign in</button><button data-auth="up" class="${up ? 'on' : ''}">Create account</button></div>
       <form id="authForm" class="stack">
@@ -241,7 +242,7 @@ async function authSubmit(fd) {
 function homeView() {
   if (!S.leagues) return '<div class="spin"></div>';
   const cards = S.leagues.map(l => `<button class="card pl" data-league="${l.id}" style="padding:16px">
-      <span class="mark">◆</span><span class="grow"><span class="nm" style="font-size:17px">${esc(l.name)}</span>
+      <span class="mark">${MARK}</span><span class="grow"><span class="nm" style="font-size:17px">${esc(l.name)}</span>
       <span class="sub">${esc(l.team)} · ${PHASE[l.phase]} · ${l.season}</span></span>
       ${l.is_mock ? '<span class="chip mockchip">Mock</span>' : ''}${l.phase === 'setup' ? `<span class="chip">Code ${esc(l.join_code)}</span>` : `<span class="chip on">${PHASE[l.phase]}</span>`}</button>`).join('');
   return `<div class="stack">

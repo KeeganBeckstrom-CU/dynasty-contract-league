@@ -12,7 +12,7 @@ function surplus(c) {
   const sal = c.next_years ? c.next_salary : c.salary; const yrs = Math.min(5, Math.max(1, c.next_years || c.years_left));
   const a = askOf(c.player_id, yrs); return a == null ? null : a - sal;
 }
-const valTag = v => v == null ? '' : `<span class="num" style="font-size:15px;color:${v > 0 ? 'var(--volt)' : v < 0 ? 'var(--red)' : 'var(--mute)'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${fm(Math.abs(v))}</span>`;
+const valTag = v => v == null ? '' : `<span class="num" style="font-size:15px;color:${v > 0 ? 'var(--good)' : v < 0 ? 'var(--red)' : 'var(--mute)'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${fm(Math.abs(v))}</span>`;
 const pickLabel = r => `${r.season} R${r.round}${r.pick_no ? ' · #' + r.pick_no : ''}${r.original !== r.owner ? ' (' + esc(mem(r.original).team) + ')' : ''}`;
 const myPicks = () => ((S.snap && S.snap.rookie_picks) || []).filter(r => r.owner === me() && !r.player_id && !r.skipped);
 
@@ -34,7 +34,7 @@ function rosterTab() {
     const leaving = fa && exp;
     return `<tr style="${leaving ? 'opacity:.55' : ''}"><td><div class="row" style="flex-wrap:nowrap">${logo(p.nfl_team, 'sm')}<div><b>${esc(p.name)}</b> ${injTag(p)}${rookieTag(p)}<div class="small mute">${posTag(p.pos)} ${esc(teamLabel(p))} · age ${p.age ?? '–'}</div></div></div></td>
       <td class="r num" style="font-size:19px">${fm(c.next_years ? c.next_salary : c.salary)}</td>
-      <td class="r">${c.next_years ? `<span style="color:var(--volt)">${plural(c.next_years, 'yr')}</span><div class="tiny mute">${c.acquired === 'rookie' ? 'Rookie deal' : c.next_tag ? 'Tagged' : c.acquired === 'fa' && c.salary === 0 ? 'Signed' : 'Extended'} · starts next season</div>` : plural(c.years_left, 'yr')}${leaving ? '<div class="tiny" style="color:var(--gold)">Expiring</div>' : ''}</td>
+      <td class="r">${c.next_years ? `<span style="color:var(--good)">${plural(c.next_years, 'yr')}</span><div class="tiny mute">${c.acquired === 'rookie' ? 'Rookie deal' : c.next_tag ? 'Tagged' : c.acquired === 'fa' && c.salary === 0 ? 'Signed' : 'Extended'} · starts next season</div>` : plural(c.years_left, 'yr')}${leaving ? '<div class="tiny" style="color:var(--gold)">Expiring</div>' : ''}</td>
       <td class="r">${valTag(surplus(c))}</td>
       <td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
         ${fa && exp ? `<button class="btn cy sm" data-extend="${c.player_id}">Extend</button>${m.tag_used ? '' : `<button class="btn sm" data-tag="${c.player_id}">Tag</button>`}` : ''}
@@ -44,14 +44,14 @@ function rosterTab() {
   return `<div class="stack">
     <section class="hero stack"><div class="between"><span class="up eyebrow">${esc(mem(uid).team)}${fa ? ' · next season' : ''}</span><span class="row">${counts}</span></div>
       <div class="row" style="gap:28px"><div class="stat"><b>${fm(l.cap - used)}</b><span>Cap space</span></div><div class="stat"><b>${fm(used - deadNow)}</b><span>Contracts</span></div>
-        <div class="stat"><b style="color:${deadNow > 0 ? 'var(--red)' : deadNow < 0 ? 'var(--volt)' : 'inherit'}">${deadNow < 0 ? '+' + fm(-deadNow) : fm(deadNow)}</b><span>${deadNow < 0 ? 'Cap credit' : 'Dead money'}</span></div>
+        <div class="stat"><b style="color:${deadNow > 0 ? 'var(--red)' : deadNow < 0 ? 'var(--good)' : 'inherit'}">${deadNow < 0 ? '+' + fm(-deadNow) : fm(deadNow)}</b><span>${deadNow < 0 ? 'Cap credit' : 'Dead money'}</span></div>
         <div class="stat"><b>${rosterView(uid)}/${rosterMax()}</b><span>Roster</span></div></div>
       <div class="capbar"><i class="u" style="width:${Math.max(0, used - Math.max(0, deadNow)) / l.cap * 100}%"></i><i class="d" style="width:${Math.max(0, deadNow) / l.cap * 100}%"></i></div></section>
     ${fa ? `<div class="banner small">Free agency. Everything here is next season: expiring deals (faded) come off when the season starts. Extend them or use your franchise tag${m.tag_used ? ' (used)' : ''}. Rosters can hold ${rosterMax()} until then, but you must be at ${l.roster_size} or fewer to start the season. ${m.free_cut_used ? 'Free cut used.' : 'You have one free cut (no dead money).'}</div>` : ''}
     <section class="card"><div class="tw"><table class="t"><thead><tr><th>Player</th><th class="r">Salary</th><th class="r">Years</th><th class="r" title="His current ask minus his salary">Value</th><th></th></tr></thead><tbody>${tr || '<tr><td colspan="5" class="empty">No players yet.</td></tr>'}</tbody></table></div>
       <p class="tiny dim" style="margin-top:8px">Value = what he would ask for today minus what you pay him. Green is a bargain.</p></section>
     ${picks.length ? `<section class="card sec"><h3>Your rookie picks</h3><div class="row">${picks.map(r => `<span class="chip on">${pickLabel(r)}</span>`).join('')}</div></section>` : ''}
-    ${dead.length ? `<section class="card sec"><h3>Dead money and cap moves</h3><table class="t"><tbody>${dead.map(d => `<tr><td>${esc(d.player_name)}</td><td class="r num" style="color:${d.salary < 0 ? 'var(--volt)' : 'var(--red)'}">${d.salary < 0 ? '+' + fm(-d.salary) : fm(d.salary)}</td><td class="r">${plural(d.years_left, 'yr')} left</td></tr>`).join('')}</tbody></table></section>` : ''}
+    ${dead.length ? `<section class="card sec"><h3>Dead money and cap moves</h3><table class="t"><tbody>${dead.map(d => `<tr><td>${esc(d.player_name)}</td><td class="r num" style="color:${d.salary < 0 ? 'var(--good)' : 'var(--red)'}">${d.salary < 0 ? '+' + fm(-d.salary) : fm(d.salary)}</td><td class="r">${plural(d.years_left, 'yr')} left</td></tr>`).join('')}</tbody></table></section>` : ''}
   </div>`;
 }
 
@@ -115,7 +115,7 @@ function tradesTab() {
   const names = (arr, picks, cap) => [
     ...arr.map(id => { const p = S.P.get(id) || {}; const c = owner(id); return `<div class="small tap" data-card="${id}">${posTag(p.pos)} ${esc(p.name)} <span class="mute">${c ? fm(c.next_years ? c.next_salary : c.salary) + ' × ' + (c.next_years || c.years_left) : ''}</span></div>`; }),
     ...(picks || []).map(id => { const r = rpick(id); return `<div class="small">🎟 ${r ? pickLabel(r) : 'Rookie pick'}</div>`; }),
-    ...(cap ? [`<div class="small">💵 ${fm(cap)} of cap space</div>`] : [])].join('') || '<div class="small mute">Nothing</div>';
+    ...(cap ? [`<div class="small"><span class="pos" style="color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)">CAP</span> ${fm(cap)} of cap space</div>`] : [])].join('') || '<div class="small mute">Nothing</div>';
   const card = t => { const out = t.proposer === me(); const involved = out || t.receiver === me();
     return `<div class="card flat stack"><div class="between"><b>${involved ? (out ? 'You → ' + esc(mem(t.receiver).team) : esc(mem(t.proposer).team) + ' → you') : esc(mem(t.proposer).team) + ' ⇄ ' + esc(mem(t.receiver).team)}</b><span class="chip ${t.status === 'accepted' ? 'on' : ''}">${t.status}</span></div>
       <div class="grid g2" style="gap:10px"><div><span class="up mute">${esc(mem(t.proposer).team)} gives</span>${names(t.give_players, t.give_picks, t.give_cap)}</div><div><span class="up mute">${esc(mem(t.receiver).team)} gives</span>${names(t.get_players, t.get_picks, t.get_cap)}</div></div>

@@ -139,7 +139,7 @@ function rosterTab() {
       <div class="tiles">
         <div class="tile"><b>${fm(l.cap - used)}</b><span>Cap space</span></div>
         <div class="tile"><b>${fm(used - deadNow)}</b><span>Salaries</span></div>
-        <div class="tile"><b style="color:${deadNow > 0 ? 'var(--red)' : deadNow < 0 ? 'var(--volt)' : 'inherit'}">${deadNow < 0 ? '+' + fm(-deadNow) : fm(deadNow)}</b><span>${deadNow < 0 ? 'Credit' : 'Dead'}</span></div>
+        <div class="tile"><b style="color:${deadNow > 0 ? 'var(--red)' : deadNow < 0 ? 'var(--good)' : 'inherit'}">${deadNow < 0 ? '+' + fm(-deadNow) : fm(deadNow)}</b><span>${deadNow < 0 ? 'Credit' : 'Dead'}</span></div>
         <div class="tile"><b>${rosterView(uid)}/${rosterMax()}</b><span>Roster</span></div></div>
       <div class="capbar"><i class="u" style="width:${Math.max(0, used - Math.max(0, deadNow)) / l.cap * 100}%"></i><i class="d" style="width:${Math.max(0, deadNow) / l.cap * 100}%"></i></div>
       <div class="row" style="gap:6px">${['QB','RB','WR','TE'].map(k => `<span class="chip">${k} ${rows.filter(r => r.p.pos === k).length}</span>`).join('')}<span class="chip">Value ${valTag(rows.reduce((t, r) => t + (r.v || 0), 0))}</span></div></section>
@@ -148,7 +148,7 @@ function rosterTab() {
     <section class="card rlist">${body || '<p class="empty">No players yet.</p>'}</section>
     <p class="tiny dim">Tap a player for his profile, game log and contract. Value = what he'd ask today minus what he's paid; green is a bargain.</p>
     ${picks.length ? `<section class="card sec"><h3>Rookie picks</h3><div class="row">${picks.map(r => `<span class="chip on">${pickLabel(r)}</span>`).join('')}</div></section>` : ''}
-    ${dead.length ? `<section class="card sec"><h3>Dead money and cap moves</h3>${dead.map(d => `<div class="between small" style="padding:6px 0;border-bottom:1px solid var(--row)"><span class="ell">${esc(d.player_name)}</span><span class="row" style="flex-wrap:nowrap;gap:12px"><span class="num" style="font-size:16px;color:${d.salary < 0 ? 'var(--volt)' : 'var(--red)'}">${d.salary < 0 ? '+' + fm(-d.salary) : fm(d.salary)}</span><span class="mute">${plural(d.years_left, 'yr')} left</span></span></div>`).join('')}</section>` : ''}
+    ${dead.length ? `<section class="card sec"><h3>Dead money and cap moves</h3>${dead.map(d => `<div class="between small" style="padding:6px 0;border-bottom:1px solid var(--row)"><span class="ell">${esc(d.player_name)}</span><span class="row" style="flex-wrap:nowrap;gap:12px"><span class="num" style="font-size:16px;color:${d.salary < 0 ? 'var(--good)' : 'var(--red)'}">${d.salary < 0 ? '+' + fm(-d.salary) : fm(d.salary)}</span><span class="mute">${plural(d.years_left, 'yr')} left</span></span></div>`).join('')}</section>` : ''}
   </div>`;
 }
 
@@ -182,8 +182,8 @@ function todoItems() {
 function todoCard() {
   const items = todoItems();
   if (!items.length) return `<div class="todo ok small"><span>✓</span> You're all set.</div>`;
-  return `<section class="todo card"><div class="between"><span class="up">To do</span><span class="tiny mute">${items.length}</span></div>
-    ${items.slice(0, 6).map(i => `<button class="todo-i ${i.tone}" data-go="${i.tab}"><span class="dot"></span><span class="grow">${esc(i.text)}</span><span class="mute">›</span></button>`).join('')}</section>`;
+  return `<section class="todo card"><div class="between"><h3>To do</h3></div>
+    ${items.slice(0, 6).map(i => `<button class="todo-i ${i.tone}" data-go="${i.tab}"><span class="dot"></span><span class="grow">${esc(i.text)}</span><span class="dim" aria-hidden="true">›</span></button>`).join('')}</section>`;
 }
 const _matchupTab = matchupTab;
 matchupTab = function () { return S.wv ? todoCard() + '<div style="height:14px"></div>' + _matchupTab() : _matchupTab(); };
@@ -211,12 +211,22 @@ playerRows = function (list, sel, queue) {
     <button class="pl ${sel === p.id ? 'sel' : ''}" data-sel="${p.id}">${logo(p.nfl_team)}
     <span class="grow" style="min-width:0"><span class="nm ell">${w.has(p.id) && !queue ? '<span style="color:var(--gold)">★</span> ' : ''}${esc(p.name)} ${injTag(p)}${rookieTag(p)}</span><span class="sub ell">${posTag(p.pos)} ${esc(teamLabel(p))} · ${p.games ? f1(p.ppg) + ' ppg' : p.ppg_prev ? f1(p.ppg_prev) + ' last yr' : '–'}${p.age ? ' · ' + p.age : ''}${own ? ' · <span style="color:var(--cyan)">' + esc(own) + '</span>' : ''}</span></span>
     <span class="pr">${a == null ? '' : fm(a)}</span></button>
-    <button class="btn ghost sm info" data-card="${p.id}" aria-label="Profile for ${esc(p.name)}">ⓘ</button></div>`).join('') || `<p class="empty">${S.who === 'watch' ? 'No one on your watchlist. Tap ☆ Watch on any player profile.' : 'No players match.'}</p>`;
+    <button class="btn ghost info" data-card="${p.id}" aria-label="Profile for ${esc(p.name)}">${ICON('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}</button></div>`).join('') || `<p class="empty">${S.who === 'watch' ? 'No one on your watchlist. Tap ☆ Watch on any player profile.' : 'No players match.'}</p>`;
 };
 
 /* ---------- tabs and wiring ---------- */
 const _tabsFor = tabsFor;
-tabsFor = l => _tabsFor(l).map(t => t[0] === 'roster' ? ['roster', 'My Team', '▤'] : t);
+const ICON = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TAB_ICONS = {
+  matchup: ICON('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10v4M16 10h2v4h-2"/>'),
+  lineup: ICON('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
+  draft: ICON('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
+  roster: ICON('<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c0 2-1.8 3-4 3S8 5 8 3z"/>'),
+  players: ICON('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+  trades: ICON('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),
+  league: ICON('<path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'),
+};
+tabsFor = l => _tabsFor(l).map(t => [t[0], t[0] === 'roster' ? 'My Team' : t[1], TAB_ICONS[t[0]] || t[2]]);
 
 document.addEventListener('click', async e => {
   const t = e.target; let el;

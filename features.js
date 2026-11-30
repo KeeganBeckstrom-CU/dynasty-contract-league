@@ -156,15 +156,18 @@ function tradesTab() {
 /* ---------- league hub: overview, feed, history, commissioner ---------- */
 function leagueTab() {
   const l = L(); const isC = l.commissioner === me();
-  const segs = [['home','Overview'],['power','Power'],['awards','Awards'],['bracket','Playoffs'],['feed','Activity'],['history','History'], ...(isC ? [['commish','Commish']] : [])];
+  const segs = [['home','Overview'],['power','Power'],['awards','Awards'],['bracket','Playoffs'],['feed','Activity'],['history','History'],['lab','Formula Lab'],['neg','Negotiation Room'], ...(isC ? [['commish','Commish']] : [])];
   S.lseg = segs.some(s => s[0] === S.lseg) ? S.lseg : 'home';
-  const body = { home: leagueHome, power: () => powerView(), awards: () => awardsView(), bracket: () => bracketView(), feed: feedView, history: historyView, commish: commishView }[S.lseg]();
+  const body = { home: leagueHome, power: () => powerView(), awards: () => awardsView(), bracket: () => bracketView(), feed: feedView, history: historyView, commish: commishView, lab: () => toolFrame('lab/', 'Contract Formula Lab'), neg: () => toolFrame('negotiation/', 'Negotiation Room') }[S.lseg]();
   return `<div class="stack">
     <section class="hero"><div class="between" style="flex-wrap:wrap;gap:16px"><div class="stack" style="gap:6px"><span class="up eyebrow">${PHASE[l.phase]} · ${l.season}${l.rookie_status === 'draft' ? ' · rookie draft' : ''}</span><h1>${esc(l.name)}</h1>
       <span class="small mute">${l.team_count} teams · ${fm(l.cap)} cap · ${l.roster_size}-man rosters · TE premium</span></div>
       <div style="text-align:right"><span class="up mute">Join code</span><div class="code">${esc(l.join_code)}</div><button class="btn sm" data-act="copyInvite">Copy invite</button></div></div></section>
     ${l.champion ? `<div class="banner row"><span style="font-size:26px">🏆</span><div><b>${esc(mem(l.champion).team)}</b> won the ${l.season} title.</div></div>` : ''}
     <div class="seg">${segs.map(([k, v]) => `<button data-lseg="${k}" class="${S.lseg === k ? 'on' : ''}">${v}</button>`).join('')}</div>${body}</div>`;
+}
+function toolFrame(src, t) {
+  return `<section class="card sec" style="padding:0;overflow:hidden"><div class="between" style="padding:10px 14px"><h3 style="margin:0">${t}</h3><a class="btn sm" href="${src}" target="_blank" rel="noopener">Open full screen</a></div><iframe src="${src}" title="${t}" style="display:block;width:100%;height:calc(100vh - 230px);min-height:560px;border:0"></iframe></section>`;
 }
 function leagueHome() {
   const l = L(); const ms = members(); const st = S.snap.standings || [];
